@@ -4,6 +4,8 @@ import {
   ArrowUp,
   CalendarPlus,
   Check,
+  Loader2,
+  MailCheck,
   MapPin,
   MessageCircle,
   PencilLine,
@@ -28,6 +30,7 @@ type RsvpEntry = {
   guests: number;
   note: string;
   submittedAt: string;
+  emailSent?: boolean;
 };
 
 function computeTimeLeft(): TimeLeft {
@@ -103,6 +106,8 @@ export function BirthdayDetails({ onReplay }: BirthdayDetailsProps) {
   const [attending, setAttending] = useState(() => savedRsvp?.attending ?? true);
   const [guests, setGuests] = useState(() => savedRsvp?.guests ?? 0);
   const [note, setNote] = useState(() => savedRsvp?.note ?? "");
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
 
   useEffect(() => {
     const timer = window.setInterval(() => {
@@ -138,25 +143,62 @@ export function BirthdayDetails({ onReplay }: BirthdayDetailsProps) {
     }
   }
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (submitting) return;
     const trimmed = name.trim();
     if (!trimmed) return;
 
-    const entry: RsvpEntry = {
-      name: trimmed,
-      attending,
-      guests: attending ? guests : 0,
-      note: note.trim(),
-      submittedAt: new Date().toLocaleDateString("pt-BR"),
-    };
+    setSubmitting(true);
+    setSubmitError(null);
+
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(entry));
+      const response = await fetch("/api/rsvp", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: trimmed,
+          attending,
+          guests: attending ? guests : 0,
+          note: note.trim(),
+        }),
+      });
+
+      if (!response.ok) {
+        let errorMessage =
+          "Não foi possível enviar a confirmação por e-mail. Tente novamente.";
+        try {
+          const body = (await response.json()) as { error?: string };
+          if (body?.error) errorMessage = body.error;
+        } catch {
+          // Ignore malformed error body
+        }
+        setSubmitError(errorMessage);
+        return;
+      }
+
+      const entry: RsvpEntry = {
+        name: trimmed,
+        attending,
+        guests: attending ? guests : 0,
+        note: note.trim(),
+        submittedAt: new Date().toLocaleDateString("pt-BR"),
+        emailSent: true,
+      };
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(entry));
+      } catch {
+        // Ignore storage quota errors
+      }
+      setSavedRsvp(entry);
+      setEditing(false);
     } catch {
-      // Ignore storage quota errors
+      setSubmitError(
+        "Falha de conexão ao enviar sua confirmação. Verifique sua internet e tente novamente.",
+      );
+    } finally {
+      setSubmitting(false);
     }
-    setSavedRsvp(entry);
-    setEditing(false);
   }
 
   const whatsappMessage = savedRsvp
@@ -301,7 +343,11 @@ export function BirthdayDetails({ onReplay }: BirthdayDetailsProps) {
           <div className="space-y-3">
             <div className="p-4 border border-[#d4c7ad] bg-[#fffdf7]/75 rounded-[2px]">
               <div className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-[#94533f]/15 text-[#94533f] mb-2">
-                <Check className="w-4 h-4" />
+                {savedRsvp.emailSent ? (
+                  <MailCheck className="w-4 h-4" />
+                ) : (
+                  <Check className="w-4 h-4" />
+                )}
               </div>
               <p
                 className="text-[20px] font-normal text-[#3c3a32] leading-snug"
@@ -320,6 +366,11 @@ export function BirthdayDetails({ onReplay }: BirthdayDetailsProps) {
                     }.`
                   : "Sentiremos sua falta, obrigado por avisar!"}
               </p>
+              {savedRsvp.emailSent ? (
+                <p className="text-[10px] uppercase tracking-[0.14em] text-[#2f6b47] mt-2 font-medium">
+                  Confirmação enviada por e-mail para o Kayque.
+                </p>
+              ) : null}
               {savedRsvp.note ? (
                 <p className="text-[10.5px] italic text-[#8f8168] mt-2.5 pt-2 border-t border-[#d4c7ad]/60">
                   &ldquo;{savedRsvp.note}&rdquo;
@@ -444,11 +495,28 @@ export function BirthdayDetails({ onReplay }: BirthdayDetailsProps) {
               />
             </div>
 
+            {submitError ? (
+              <p
+                role="alert"
+                className="text-[11px] text-[#94533f] bg-[#94533f]/10 border border-[#94533f]/30 rounded-[2px] px-3 py-2 leading-relaxed"
+              >
+                {submitError}
+              </p>
+            ) : null}
+
             <button
               type="submit"
-              className="w-full py-2.5 px-4 rounded-[2px] bg-[#94533f] hover:bg-[#7f4432] text-[#faf9f0] text-[12px] font-medium tracking-wide transition-colors cursor-pointer"
+              disabled={submitting}
+              className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-[2px] bg-[#94533f] hover:bg-[#7f4432] disabled:opacity-70 text-[#faf9f0] text-[12px] font-medium tracking-wide transition-colors cursor-pointer disabled:cursor-not-allowed"
             >
-              Confirmar Resposta
+              {submitting ? (
+                <>
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                  Enviando confirmação...
+                </>
+              ) : (
+                "Confirmar Resposta"
+              )}
             </button>
           </form>
         )}
