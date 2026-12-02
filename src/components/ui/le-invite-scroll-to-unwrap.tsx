@@ -3,8 +3,14 @@
 // Public React props are typed. Peer dependencies: react >=18 and three 0.187.0.
 "use client";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import gsap from "gsap";
+import ScrollTrigger from "gsap/ScrollTrigger";
+import ScrollSmoother from "gsap/ScrollSmoother";
+import ScrollToPlugin from "gsap/ScrollToPlugin";
 import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
+
+gsap.registerPlugin(ScrollTrigger, ScrollSmoother, ScrollToPlugin);
 
 /*
 Le Invite — scroll to unwrap, envelope opening and printed vellum lift.
@@ -34,19 +40,19 @@ const STATIONERY_CSS = `
 .li-stage-footer a{color:inherit}
 .li-opening button:focus-visible,.li-opening a:focus-visible{outline:2px solid #65523e;outline-offset:4px}
 .li-opening{font-family:var(--li-font-family,Arial,sans-serif);color:#343430;background:#f5f3e8;font-synthesis:none;font-weight:400}
-.li-opening{--li-paper-texture:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNDAiIGhlaWdodD0iMjQwIiB2aWV3Qm94PSIwIDAgMjQwIDI0MCI+PGZpbHRlciBpZD0iZ3JhaW4iIHg9IjAiIHk9IjAiIHdpZHRoPSIxMDAlIiBoZWlnaHQ9IjEwMCUiPjxmZVR1cmJ1bGVuY2UgdHlwZT0iZnJhY3RhbE5vaXNlIiBiYXNlRnJlcXVlbmN5PSIuODIgLjQ1IiBudW1PY3RhdmVzPSIzIiBzdGl0Y2hUaWxlcz0ic3RpdGNoIi8+PGZlQ29sb3JNYXRyaXggdHlwZT0ic2F0dXJhdGUiIHZhbHVlcz0iMCIvPjxmZUNvbXBvbmVudFRyYW5zZmVyPjxmZUZ1bmNSIHR5cGU9ImxpbmVhciIgc2xvcGU9Ii4yIiBpbnRlcmNlcHQ9Ii43OSIvPjxmZUZ1bmNHIHR5cGU9ImxpbmVhciIgc2xvcGU9Ii4yIiBpbnRlcmNlcHQ9Ii43OSIvPjxmZUZ1bmNCIHR5cGU9ImxpbmVhciIgc2xvcGU9Ii4yIiBpbnRlcmNlcHQ9Ii43OSIvPjwvZmVDb21wb25lbnRUcmFuc2Zlcj48L2ZpbHRlcj48cGF0aCBmaWxsPSIjZjlmN2VmIiBkPSJNMCAwaDI0MHYyNDBIMHoiLz48cGF0aCBmaWx0ZXI9InVybCgjZ3JhaW4pIiBvcGFjaXR5PSIuNiIgZD0iTTAgMGgyNDB2MjQwSDB6Ii8+PC9zdmc+Cg==");height:380svh;position:relative;background:#f5f3e8}
-.li-stage{height:100svh;min-height:480px;position:sticky;top:0;overflow:hidden;isolation:isolate;perspective:1600px;background:radial-gradient(ellipse at 50% 40%,var(--li-stage-center) 0%,var(--li-stage-edge) 70%)}
-.li-stage:after{content:'';position:absolute;inset:0;z-index:10;background:var(--li-paper-texture);opacity:.16;pointer-events:none}
+.li-opening{--li-paper-texture:none;height:380svh;position:relative;background:#f5f3e8}
+.li-stage{width:100%;height:100svh;min-height:480px;position:sticky;top:0;overflow:hidden;isolation:isolate;perspective:1600px;background:radial-gradient(ellipse at 50% 40%,var(--li-stage-center) 0%,var(--li-stage-edge) 70%)}
+.li-stage:after{content:'';position:absolute;inset:0;z-index:0;background-image:var(--li-paper-texture);background-size:160px 160px;background-repeat:repeat;opacity:.16;pointer-events:none}
 .li-stage-heading{position:absolute;left:6%;right:6%;top:32px;display:flex;justify-content:space-between;align-items:center;color:#7d796c;z-index:11;font-size:14px}
 .li-stage-heading>span{font-size:20px;letter-spacing:-.04em}
 .li-stage-heading p{margin:0}
 .li-envelope{position:absolute;width:680px;height:440px;left:50%;top:56%;transform:translate(-50%,-50%);transform-origin:center;will-change:transform;pointer-events:none}
-.li-paper:after{content:'';position:absolute;inset:0;background:var(--li-paper-texture);mix-blend-mode:multiply;opacity:.52;pointer-events:none}
-.li-back{z-index:1;filter:drop-shadow(1px 3px 2px #50433024) drop-shadow(16px 25px 22px #53442b18)}
-.li-envelope-paper{position:absolute;inset:0;background:linear-gradient(120deg,#e4ddca,#d8cdb6 100%);border-radius:3px;box-shadow:inset 0 1px 1px #fff9e6,inset 0 -1px 2px #93816944}
+.li-paper:after{content:'';position:absolute;inset:0;background-image:var(--li-paper-texture);background-size:160px 160px;background-repeat:repeat;mix-blend-mode:multiply;opacity:.52;pointer-events:none}
+.li-back{z-index:1}
+.li-envelope-paper{position:absolute;inset:0;background:linear-gradient(120deg,#e4ddca,#d8cdb6 100%);border-radius:3px;box-shadow:0 1px 1px #554b3826,4px 7px 10px #554b381c,inset 0 1px 1px #fff9e6,inset 0 -1px 2px #93816944}
 .li-liner{position:absolute;inset:5px 5px 1px;background:repeating-linear-gradient(90deg,transparent 0 3px,#877d6810 3px 4px),linear-gradient(120deg,#c8c1a9,#d7d0ba 64%,#c0b69d);border-radius:2px;box-shadow:inset 0 4px 7px #59493421}
 .li-mouth{height:3px;position:absolute;top:1px;left:3px;right:3px;background:linear-gradient(#998d7170,#e8dfc9);border-radius:2px}
-.li-flap-layer{z-index:6;perspective:1300px;filter:drop-shadow(0 3px 2px #71624523)}
+.li-flap-layer{z-index:6;perspective:1300px;filter:drop-shadow(0 2px 2px #71624520)}
 .li-flap{width:680px;height:275px;position:absolute;top:0;left:0;transform-origin:50% 0;transform-style:preserve-3d;will-change:transform;transform:rotateX(0deg)}
 .li-flap-face{position:absolute;inset:0;clip-path:polygon(0 0,100% 0,53% 96%,51% 98.3%,49% 98.3%,47% 96%);backface-visibility:hidden;-webkit-backface-visibility:hidden}
 .li-flap-front{background:linear-gradient(160deg,#f0ebdc 1%,#e9e1d0 46%,#e3d8c2 100%);border-top:1px solid #fdf8eb}
@@ -61,25 +67,25 @@ const STATIONERY_CSS = `
 .li-pocket-shadow{position:absolute;inset:0;clip-path:polygon(0 100%,0 97.5%,45.4% 48%,47% 46.5%,49% 45.7%,51% 45.7%,53% 46.5%,54.6% 48%,100% 97.5%,100% 100%);background:#85765b;opacity:.16}
 .li-seams{position:absolute;inset:0;width:100%;height:100%}
 .li-envelope-imprint{position:absolute;bottom:37px;left:0;right:0;text-align:center;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#a19379;text-shadow:0 1px #fdf6e5aa}
-.li-table-shadow{position:absolute;left:50%;top:56%;width:640px;height:350px;transform:translate(-50%,-50%);background:#877c6144;border-radius:35%;filter:blur(28px);z-index:0;will-change:transform,opacity}
-.li-card{position:absolute;width:400px;height:620px;left:50%;top:56%;margin:0;z-index:2;overflow:hidden;transform:translate(-50%,-50%) rotate(90deg);transform-origin:50% 50%;will-change:transform;box-shadow:0 2px 2px #65563820,2px 7px 10px #65563812,14px 26px 40px #65563817;border-radius:1px;background:#f9f6ed;color:#3c3a32}
+.li-table-shadow{position:absolute;left:50%;top:56%;width:680px;height:390px;transform:translate(-50%,-50%);background:radial-gradient(ellipse at 50% 50%,rgba(135,124,97,.26) 0%,rgba(135,124,97,.12) 48%,rgba(135,124,97,0) 74%);border-radius:50%;z-index:0;will-change:transform,opacity;pointer-events:none}
+.li-card{--li-card-scale:1;position:absolute;width:calc(400px * var(--li-card-scale));height:calc(620px * var(--li-card-scale));left:50%;top:56%;margin:0;z-index:2;overflow:hidden;transform:translate(-50%,-50%) rotate(90deg);transform-origin:50% 50%;will-change:transform;box-shadow:0 2px 2px #65563820,2px 7px 10px #65563812,14px 26px 40px #65563817;border-radius:1px;background:#f9f6ed;color:#3c3a32}
 .li-card-stock{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 10% 0%,#fffdf5aa,transparent 65%),linear-gradient(110deg,#f7f4e9,#fcfaf2 43%,#f3efe2);border-top:1px solid #fffef8;border-right:1px solid #e3dccb;border-bottom:2px solid #d9d0bc;box-shadow:inset 1px 0 1px #fffef7}
-.li-card-rule{position:absolute;inset:15px;border:1px solid #d4c7ad77;box-shadow:0 1px 0 #fffdf4,inset 0 1px 0 #fffdf4;pointer-events:none}
-.li-card-inner{position:relative;width:400px;height:auto}
-.li-card-content{position:relative;height:620px;padding:40px 36px 34px;display:flex;flex-direction:column;text-align:center;justify-content:space-between}
-.li-card-extension{position:relative;padding:6px 34px 44px;opacity:0;pointer-events:none}
-.li-card-wordmark{font-size:26px;letter-spacing:-.06em;font-weight:400;color:#8f8168;text-shadow:0 1px #fffdf7}
-.li-card-eyebrow{font-size:10.5px;letter-spacing:.22em;text-transform:uppercase;color:#8f8168;margin:0 0 8px;font-weight:500}
-.li-card-message{margin-top:4px}
-.li-card h2{font-family:var(--li-font-family,Arial,sans-serif);font-size:45px;font-weight:400;letter-spacing:-.035em;line-height:1.08;margin:0}
-.li-card-age{font-size:12.5px;letter-spacing:.18em;text-transform:uppercase;color:#94533f;margin:10px 0 0;font-weight:500}
-.li-card-divider{height:1px;width:32px;background:#ad997677;margin:18px auto}
-.li-card-message>p.li-card-body{font-size:15.5px;line-height:1.55;max-width:265px;margin:0 auto;color:#686254;font-weight:300;text-wrap:pretty}
-.li-card-details{margin:16px auto 0;width:100%;max-width:268px;border-bottom:1px solid #d4c7ad77}
-.li-card-detail-row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:6px 2px;border-top:1px solid #d4c7ad77;font-size:12.5px;line-height:1.35}
-.li-card-detail-label{text-transform:uppercase;letter-spacing:.14em;font-size:10px;color:#8f8168}
+.li-card-rule{position:absolute;inset:calc(15px * var(--li-card-scale));border:1px solid #d4c7ad77;box-shadow:0 1px 0 #fffdf4,inset 0 1px 0 #fffdf4;pointer-events:none}
+.li-card-inner{position:relative;width:100%;height:auto}
+.li-card-content{position:relative;height:calc(620px * var(--li-card-scale));padding:calc(40px * var(--li-card-scale)) calc(36px * var(--li-card-scale)) calc(34px * var(--li-card-scale));display:flex;flex-direction:column;text-align:center;justify-content:space-between}
+.li-card-extension{position:relative;padding:calc(6px * var(--li-card-scale)) calc(34px * var(--li-card-scale)) calc(44px * var(--li-card-scale));opacity:0;pointer-events:none}
+.li-card-wordmark{font-size:calc(26px * var(--li-card-scale));letter-spacing:-.06em;font-weight:400;color:#8f8168;text-shadow:0 1px #fffdf7}
+.li-card-eyebrow{font-size:calc(10.5px * var(--li-card-scale));letter-spacing:.22em;text-transform:uppercase;color:#8f8168;margin:0 0 calc(8px * var(--li-card-scale));font-weight:500}
+.li-card-message{margin-top:calc(4px * var(--li-card-scale))}
+.li-card h2{font-family:var(--li-font-family,Arial,sans-serif);font-size:calc(45px * var(--li-card-scale));font-weight:400;letter-spacing:-.035em;line-height:1.08;margin:0}
+.li-card-age{font-size:calc(12.5px * var(--li-card-scale));letter-spacing:.18em;text-transform:uppercase;color:#94533f;margin:calc(10px * var(--li-card-scale)) 0 0;font-weight:500}
+.li-card-divider{height:1px;width:calc(32px * var(--li-card-scale));background:#ad997677;margin:calc(18px * var(--li-card-scale)) auto}
+.li-card-message>p.li-card-body{font-size:calc(15.5px * var(--li-card-scale));line-height:1.55;max-width:calc(265px * var(--li-card-scale));margin:0 auto;color:#686254;font-weight:300;text-wrap:pretty}
+.li-card-details{margin:calc(16px * var(--li-card-scale)) auto 0;width:100%;max-width:calc(268px * var(--li-card-scale));border-bottom:1px solid #d4c7ad77}
+.li-card-detail-row{display:flex;justify-content:space-between;align-items:baseline;gap:calc(12px * var(--li-card-scale));padding:calc(6px * var(--li-card-scale)) calc(2px * var(--li-card-scale));border-top:1px solid #d4c7ad77;font-size:calc(12.5px * var(--li-card-scale));line-height:1.35}
+.li-card-detail-label{text-transform:uppercase;letter-spacing:.14em;font-size:calc(10px * var(--li-card-scale));color:#8f8168}
 .li-card-detail-value{color:#3c3a32;font-weight:500;text-align:right}
-.li-card-signature{font-size:14px;letter-spacing:.02em;color:#a38c6e;margin:14px 0 0;font-weight:400}
+.li-card-signature{font-size:calc(14px * var(--li-card-scale));letter-spacing:.02em;color:#a38c6e;margin:calc(14px * var(--li-card-scale)) 0 0;font-weight:400}
 .li-stage-footer{position:absolute;left:6%;right:6%;bottom:34px;z-index:12;display:flex;justify-content:space-between;align-items:center;gap:16px;color:#756e5e;font-size:14px}
 .li-scroll-cue{display:flex;align-items:center;gap:18px}
 .li-cue-line{display:block;position:relative;width:46px;height:1px;background:#d4cebb;overflow:hidden}
@@ -97,28 +103,29 @@ const STATIONERY_CSS = `
 .li-stage-footer button{font-size:13px}
 .li-scroll-cue,.li-read-cue{gap:10px}
 .li-cue-line{width:25px}}
+@media(max-width:767px),(pointer:coarse){.li-flap-layer,.li-front{filter:none}}
 @media(prefers-reduced-motion:reduce){.li-opening{height:auto!important}
 .li-stage{position:relative;height:auto;min-height:100svh;padding:48px 16px;display:flex;flex-direction:column;align-items:center}
-.li-card{position:relative;left:auto;top:auto;transform:none;height:auto;width:min(400px,100%)}
+.li-card{--li-card-scale:1;position:relative;left:auto;top:auto;transform:none;height:auto;width:min(400px,100%)}
 .li-card-inner{width:100%}
 .li-card-content{height:auto;min-height:560px}
 .li-card-extension{opacity:1;pointer-events:auto}
 .li-envelope,.li-table-shadow,.li-stage-heading p,.li-scroll-cue,.li-read-cue,.li-skip,.li-replay{display:none!important}
 .li-cue-line i{animation:none}}
-.li-opening[data-complete="true"] .li-card{will-change:auto}
+.li-opening[data-complete="true"] .li-card,.li-opening[data-complete="true"] .li-envelope,.li-opening[data-complete="true"] .li-flap,.li-opening[data-complete="true"] .li-table-shadow{will-change:auto}
 .li-paper:after{background-image:var(--li-paper-surface);background-size:680px 400px;background-repeat:repeat;opacity:.82;mix-blend-mode:multiply}
 .li-flap-front{background:#f4f0e5;border-top:1px solid #fffdf4}
 .li-left{background:linear-gradient(100deg,#e9e4d7,#ece7da)}
 .li-right{background:linear-gradient(260deg,#f1ece0,#ece7db)}
 .li-pocket{background:#f1ecdf;box-shadow:inset 0 -1px 0 #cfc6b5}
-.li-back{filter:drop-shadow(0 1px 1px #554b3826) drop-shadow(4px 7px 8px #554b381c)}
 .li-pocket-shadow{opacity:.07}
 .li-seams{opacity:.35}
 .li-front{filter:drop-shadow(0 1px .5px #604c2c17)}
+@media(max-width:767px),(pointer:coarse){.li-front{filter:none}}
 .li-stage-heading,.li-envelope-imprint{visibility:hidden}
-.li-card h2{font-size:36px;letter-spacing:0}
-.li-card-message>p.li-card-body{font-size:14.5px;line-height:1.5;max-width:258px;margin:0 auto}
-.li-card-signature{font-size:11.5px;letter-spacing:.04em}
+.li-card h2{font-size:calc(36px * var(--li-card-scale));letter-spacing:0}
+.li-card-message>p.li-card-body{font-size:calc(14.5px * var(--li-card-scale));line-height:1.5;max-width:calc(258px * var(--li-card-scale));margin:0 auto}
+.li-card-signature{font-size:calc(11.5px * var(--li-card-scale));letter-spacing:.04em}
 .li-opening{height:460svh}
 .li-vellum{position:absolute;left:-4px;top:-4px;width:408px;height:628px;z-index:9;perspective:1100px;transform-style:preserve-3d;pointer-events:none}
 .li-vellum-flat,.li-vellum-strip{background:rgba(247,245,237,.88);backdrop-filter:blur(.6px);-webkit-backdrop-filter:blur(.6px)}
@@ -130,11 +137,11 @@ const STATIONERY_CSS = `
 .li-vellum-fold-shadow{position:absolute;top:0;height:100%;width:70px;z-index:8;background:linear-gradient(90deg,transparent,#50483120,transparent);pointer-events:none}
 @media(prefers-reduced-motion:reduce){.li-vellum,.li-vellum-fold-shadow{display:none}}
 .li-paper:after{background-size:cover;background-repeat:no-repeat}
-.li-card-stock:after{background-image:var(--li-paper-texture);opacity:.28}
+.li-card-stock:after{background-image:var(--li-paper-texture);background-size:160px 160px;background-repeat:repeat;opacity:.28}
 .li-vellum-flat,.li-vellum-strip{backdrop-filter:none;-webkit-backdrop-filter:none}
 .li-vellum-strip{background:#f4f1e9}
-.li-card-wordmark[data-custom-wordmark="false"]{background:url("data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz4KPHN2ZyB3aWR0aD0iMTAwJSIgaWQ9IkxheWVyXzEiIGRhdGEtbmFtZT0iTGF5ZXIgMSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIiB2aWV3Qm94PSIwIDAgMTY1LjQzIDQ1LjkiPgogIDxkZWZzPgogICAgPHN0eWxlPgogICAgICAuY2xzLTEgewogICAgICAgIGZpbGw6IGN1cnJlbnRDb2xvcjsKICAgICAgfQogICAgPC9zdHlsZT4KICA8L2RlZnM+CiAgPHBhdGggY2xhc3M9ImNscy0xIiBkPSJNMy4zNiw1LjQ1aDMuODV2MjcuNDhsLTEuNDQtMS40MWgxNC4yNnYzLjA5SDMuMzZWNS40NVoiLz4KICA8cGF0aCBjbGFzcz0iY2xzLTEiIGQ9Ik0yNi4zOCwzMy42OXEtMi41MS0xLjQxLTMuOTMtMy45M3QtMS40Mi01LjczLDEuNC01LjYsMy44Ny0zLjg5LDUuNTQtMS40LDUuNDMsMS41LDMuNDksNC4wMywxLjA2LDUuNTJoLTE5LjE1di0yLjMyaDE2Ljk4bC0xLjQ0LDEuMzZxLjA0LTIuMi0uNjYtMy45Ni0uNy0xLjc3LTIuMTYtMi43OS0xLjQ2LTEuMDItMy41NS0xLjAyLTIuMDQsMC0zLjY4LDEuMDItMS42NCwxLjAyLTIuNTgsMi45My0uOTUsMS45LS45NSw0LjQ2LDAsMi40OSwxLjAzLDQuMzcsMS4wMiwxLjg4LDIuOCwyLjksMS43OCwxLjAzLDQuMDIsMS4wMiwyLjQ5LDAsNC40OS0xLjE2LDItMS4xNiwzLjI5LTMuMTZsMS42NC45MnEtLjYsMS41Mi0xLjk2LDIuOTgtMS4zNywxLjQ3LTMuNDMsMi40MS0yLjA2Ljk0LTQuNTUuOTRRMjguODgsMzUuMDksMjYuMzgsMzMuNjlaIi8+CiAgPHBhdGggY2xhc3M9ImNscy0xIiBkPSJNNTUuODQsNS40NWgzLjg0djI5LjE2aC0zLjg0VjUuNDVaIi8+CiAgPHBhdGggY2xhc3M9ImNscy0xIiBkPSJNNjUuODUsMTMuNjJoMy40NHY0LjMzbC0uNTYtLjg1cTEuMTItMS44NCwzLjA1LTIuOXQ0LjUyLTEuMDZxMi4yNSwwLDQuMDEuODQsMS43Ni44NCwyLjgyLDIuNzIsMS4wNiwxLjg5LDEuMDYsNC44NXYxMy4wNmgtMy42NHYtMTIuNjZxMC0yLS42LTMuMzItLjYtMS4zMy0xLjc0LTEuOTctMS4xNC0uNjQtMi43OS0uNjQtMS45MiwwLTMuMjQuODItMS4zMi44Mi0yLDIuMTctLjY5LDEuMzQtLjY5LDIuOTR2MTIuNjZoLTMuNjRWMTMuNjJaIi8+CiAgPHBhdGggY2xhc3M9ImNscy0xIiBkPSJNODcuMjgsMTMuNjJoMy44OWw3LjUzLDE5LjU5aC0yLjA5bDcuNTMtMTkuNTloMy4yMWwtOC40NSwyMC45OWgtMy4xN0w4Ny4yOCwxMy42MloiLz4KICA8cGF0aCBjbGFzcz0iY2xzLTEiIGQ9Ik0xMTEuNDEsOC43OXEtLjY2LS42Ni0uNjYtMS42MnQuNjYtMS42MiwxLjYyLS42NiwxLjYzLjY2LjY2LDEuNjItLjY2LDEuNjItMS42My42NlQxMTEuNDEsOC43OVpNMTExLjE5LDEzLjYyaDMuNjV2MjAuOTloLTMuNjVWMTMuNjJaIi8+CiAgPHBhdGggY2xhc3M9ImNscy0xIiBkPSJNMTIzLjcxLDMzLjM3cS0xLjYyLTEuNzItMS42Mi00LjYxdi0xNC4wNmwxLjY0LDEuNjRoLTUuMDl2LTEuODRsMS4zMi0uMjRxMS4zMy0uMjQsMi4wMS0xLjAydC45Mi0yLjQ2bC4zNi0yLjUzaDIuNDh2Ni42MWwtMS42NC0xLjI0aDguNjV2Mi43MmgtOC42NWwxLjY0LTEuMjR2MTMuNXEwLDEuODQuOTgsMi44Ni45OCwxLjAzLDIuNzEsMS4wMi44NCwwLDEuNzItLjE5Ljg4LS4yMSwxLjY4LS41M2wuMzIsMi4wOXEtLjkyLjU2LTIuMjYuOS0xLjM0LjM0LTIuNzUuMzRRMTI1LjMzLDM1LjA5LDEyMy43MSwzMy4zN1oiLz4KICA8cGF0aCBjbGFzcz0iY2xzLTEiIGQ9Ik0xNDAuNDUsMzMuNjlxLTIuNS0xLjQxLTMuOTItMy45M3QtMS40My01LjczLDEuNDEtNS42LDMuODYtMy44OSw1LjU1LTEuNCw1LjQzLDEuNSwzLjQ4LDQuMDMsMS4wNiw1LjUyaC0xOS4xNHYtMi4zMmgxNi45OGwtMS40NCwxLjM2cS4wNC0yLjItLjY2LTMuOTYtLjctMS43Ny0yLjE3LTIuNzktMS40Ni0xLjAyLTMuNTQtMS4wMi0yLjA0LDAtMy42OSwxLjAyLTEuNjQsMS4wMi0yLjU4LDIuOTMtLjk0LDEuOS0uOTQsNC40NiwwLDIuNDksMS4wMiw0LjM3LDEuMDIsMS44OCwyLjgxLDIuOSwxLjc4LDEuMDMsNC4wMiwxLjAyLDIuNDgsMCw0LjQ5LTEuMTYsMi0xLjE2LDMuMjgtMy4xNmwxLjY0LjkycS0uNiwxLjUyLTEuOTYsMi45OC0xLjM2LDEuNDctMy40MiwyLjQxLTIuMDcuOTQtNC41NS45NFExNDIuOTYsMzUuMDksMTQwLjQ1LDMzLjY5WiIvPgogIDxwYXRoIGNsYXNzPSJjbHMtMSIgZD0iTTE2MC4xNCwzNC4zM3EtLjY4LS42OC0uNjgtMS42NHQuNjgtMS42MywxLjY0LS43LDEuNjQuNy42OCwxLjYzLS42OCwxLjY0LTEuNjQuNjhUMTYwLjE0LDM0LjMzWiIvPgo8L3N2Zz4=") center no-repeat;background-size:92px auto;color:transparent;text-shadow:none;opacity:.65}
-.li-card-wordmark[data-custom-wordmark="true"]{background:none;color:#8f8168;opacity:1;font-size:11px;letter-spacing:.28em;text-transform:uppercase;text-shadow:0 1px #fffdf7}
+.li-card-wordmark[data-custom-wordmark="false"]{background:url("data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz4KPHN2ZyB3aWR0aD0iMTAwJSIgaWQ9IkxheWVyXzEiIGRhdGEtbmFtZT0iTGF5ZXIgMSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIiB2aWV3Qm94PSIwIDAgMTY1LjQzIDQ1LjkiPgogIDxkZWZzPgogICAgPHN0eWxlPgogICAgICAuY2xzLTEgewogICAgICAgIGZpbGw6IGN1cnJlbnRDb2xvcjsKICAgICAgfQogICAgPC9zdHlsZT4KICA8L2RlZnM+CiAgPHBhdGggY2xhc3M9ImNscy0xIiBkPSJNMy4zNiw1LjQ1aDMuODV2MjcuNDhsLTEuNDQtMS40MWgxNC4yNnYzLjA5SDMuMzZWNS40NVoiLz4KICA8cGF0aCBjbGFzcz0iY2xzLTEiIGQ9Ik0yNi4zOCwzMy42OXEtMi41MS0xLjQxLTMuOTMtMy45M3QtMS40Mi01LjczLDEuNC01LjYsMy44Ny0zLjg5LDUuNTQtMS40LDUuNDMsMS41LDMuNDksNC4wMywxLjA2LDUuNTJoLTE5LjE1di0yLjMyaDE2Ljk4bC0xLjQ0LDEuMzZxLjA0LTIuMi0uNjYtMy45Ni0uNy0xLjc3LTIuMTYtMi43OS0xLjQ2LTEuMDItMy41NS0xLjAyLTIuMDQsMC0zLjY4LDEuMDItMS42NCwxLjAyLTIuNTgsMi45My0uOTUsMS45LS45NSw0LjQ2LDAsMi40OSwxLjAzLDQuMzcsMS4wMiwxLjg4LDIuOCwyLjksMS43OCwxLjAzLDQuMDIsMS4wMiwyLjQ5LDAsNC40OS0xLjE2LDItMS4xNiwzLjI5LTMuMTZsMS42NC45MnEtLjYsMS41Mi0xLjk2LDIuOTgtMS4zNywxLjQ3LTMuNDMsMi40MS0yLjA2Ljk0LTQuNTUuOTRRMjguODgsMzUuMDksMjYuMzgsMzMuNjlaIi8+CiAgPHBhdGggY2xhc3M9ImNscy0xIiBkPSJNNTUuODQsNS40NWgzLjg0djI5LjE2aC0zLjg0VjUuNDVaIi8+CiAgPHBhdGggY2xhc3M9ImNscy0xIiBkPSJNNjUuODUsMTMuNjJoMy40NHY0LjMzbC0uNTYtLjg1cTEuMTItMS44NCwzLjA1LTIuOXQ0LjUyLTEuMDZxMi4yNSwwLDQuMDEuODQsMS43Ni44NCwyLjgyLDIuNzIsMS4wNiwxLjg5LDEuMDYsNC44NXYxMy4wNmgtMy42NHYtMTIuNjZxMC0yLS42LTMuMzItLjYtMS4zMy0xLjc0LTEuOTctMS4xNC0uNjQtMi43OS0uNjQtMS45MiwwLTMuMjQuODItMS4zMi44Mi0yLDIuMTctLjY5LDEuMzQtLjY5LDIuOTR2MTIuNjZoLTMuNjRWMTMuNjJaIi8+CiAgPHBhdGggY2xhc3M9ImNscy0xIiBkPSJNODcuMjgsMTMuNjJoMy44OWw3LjUzLDE5LjU5aC0yLjA5bDcuNTMtMTkuNTloMy4yMWwtOC40NSwyMC45OWgtMy4xN0w4Ny4yOCwxMy42MloiLz4KICA8cGF0aCBjbGFzcz0iY2xzLTEiIGQ9Ik0xMTEuNDEsOC43OXEtLjY2LS42Ni0uNjYtMS42MnQuNjYtMS42MiwxLjYyLS42NiwxLjYzLjY2LjY2LDEuNjItLjY2LDEuNjItMS42My42NlQxMTEuNDEsOC43OVpNMTExLjE5LDEzLjYyaDMuNjV2MjAuOTloLTMuNjVWMTMuNjJaIi8+CiAgPHBhdGggY2xhc3M9ImNscy0xIiBkPSJNMTIzLjcxLDMzLjM3cS0xLjYyLTEuNzItMS42Mi00LjYxdi0xNC4wNmwxLjY0LDEuNjRoLTUuMDl2LTEuODRsMS4zMi0uMjRxMS4zMy0uMjQsMi4wMS0xLjAydC45Mi0yLjQ2bC4zNi0yLjUzaDIuNDh2Ni42MWwtMS42NC0xLjI0aDguNjV2Mi43MmgtOC42NWwxLjY0LTEuMjR2MTMuNXEwLDEuODQuOTgsMi44Ni45OCwxLjAzLDIuNzEsMS4wMi44NCwwLDEuNzItLjE5Ljg4LS4yMSwxLjY4LS41M2wuMzIsMi4wOXEtLjkyLjU2LTIuMjYuOS0xLjM0LjM0LTIuNzUuMzRRMTI1LjMzLDM1LjA5LDEyMy43MSwzMy4zN1oiLz4KICA8cGF0aCBjbGFzcz0iY2xzLTEiIGQ9Ik0xNDAuNDUsMzMuNjlxLTIuNS0xLjQxLTMuOTItMy45M3QtMS40My01LjczLDEuNDEtNS42LDMuODYtMy44OSw1LjU1LTEuNCw1LjQzLDEuNSwzLjQ4LDQuMDMsMS4wNiw1LjUyaC0xOS4xNHYtMi4zMmgxNi45OGwtMS40NCwxLjM2cS4wNC0yLjItLjY2LTMuOTYtLjctMS43Ny0yLjE3LTIuNzktMS40Ni0xLjAyLTMuNTQtMS4wMi0yLjA0LDAtMy42OSwxLjAyLTEuNjQsMS4wMi0yLjU4LDIuOTMtLjk0LDEuOS0uOTQsNC40NiwwLDIuNDksMS4wMiw0LjM3LDEuMDIsMS44OCwyLjgxLDIuOSwxLjc4LDEuMDMsNC4wMiwxLjAyLDIuNDgsMCw0LjQ5LTEuMTYsMi0xLjE2LDMuMjgtMy4xNmwxLjY0LjkycS0uNiwxLjUyLTEuOTYsMi45OC0xLjM2LDEuNDctMy40MiwyLjQxLTIuMDcuOTQtNC41NS45NFExNDIuOTYsMzUuMDksMTQwLjQ1LDMzLjY5WiIvPgogIDxwYXRoIGNsYXNzPSJjbHMtMSIgZD0iTTE2MC4xNCwzNC4zM3EtLjY4LS42OC0uNjgtMS42NHQuNjgtMS42MywxLjY0LS43LDEuNjQuNy42OCwxLjYzLS42OCwxLjY0LTEuNjQuNjhUMTYwLjE0LDM0LjMzWiIvPgo8L3N2Zz4=") center no-repeat;background-size:calc(92px * var(--li-card-scale)) auto;color:transparent;text-shadow:none;opacity:.65}
+.li-card-wordmark[data-custom-wordmark="true"]{background:none;color:#8f8168;opacity:1;font-size:calc(11px * var(--li-card-scale));letter-spacing:.28em;text-transform:uppercase;text-shadow:0 1px #fffdf7}
 /* Additional unwrap interval; the selected paper styles remain untouched. */
 .li-opening{height:576.1svh}
 .li-ribbon-canvas{position:absolute;inset:0;width:100%;height:100%;z-index:8;pointer-events:none}
@@ -152,30 +159,90 @@ const STATIONERY_CSS = `
 .li-opening[data-li-theme="dark"] button:focus-visible,.li-opening[data-li-theme="dark"] a:focus-visible{outline-color:#d4bd96}
 `;
 
-const PAPER_SVG_TEMPLATE = '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="2048" height="1201" viewBox="0 0 2048 1201"><defs><filter id="grain" color-interpolation-filters="sRGB"><feComponentTransfer><feFuncR type="linear" slope="2.4" intercept="-1.37"/><feFuncG type="linear" slope="2.4" intercept="-1.37"/><feFuncB type="linear" slope="2.4" intercept="-1.37"/></feComponentTransfer></filter></defs><image width="2048" height="1201" filter="url(#grain)" xlink:href="__PAPER_JPEG__"/></svg>';
+function isCompactDevice(): boolean {
+  if (typeof window === "undefined") return false;
+  return window.matchMedia("(pointer: coarse)").matches || window.innerWidth < 768;
+}
 
-// Cache one decoded paper surface across theme changes and StrictMode remounts.
-// The original JPEG is embedded inside the same SVG transfer filter at runtime.
+// Cache one pre-baked paper grain tile across mounts (replaces live SVG feTurbulence).
+let grainTextureUrl: string | undefined;
+function prepareGrainTexture(): string {
+  if (grainTextureUrl) return grainTextureUrl;
+  const size = 160;
+  const canvas = document.createElement("canvas");
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return "none";
+  const img = ctx.createImageData(size, size);
+  const data = img.data;
+  let seed = 1337;
+  for (let i = 0; i < data.length; i += 4) {
+    seed = (seed + 0x6d2b79f5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    const n = ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    const grain = Math.round(234 + n * 21);
+    data[i] = grain;
+    data[i + 1] = Math.max(0, grain - 3);
+    data[i + 2] = Math.max(0, grain - 10);
+    data[i + 3] = 255;
+  }
+  ctx.putImageData(img, 0, 0);
+  grainTextureUrl = `url("${canvas.toDataURL("image/png")}")`;
+  return grainTextureUrl;
+}
+
+// Cache one pre-baked decoded paper surface across theme changes and StrictMode remounts.
+// Applies the exact linear transfer (slope 2.4, intercept -1.37) to an offscreen canvas once.
 let paperSurfaceReady: Promise<string> | undefined;
 function preparePaperSurface(): Promise<string> {
   if (!paperSurfaceReady) {
     paperSurfaceReady = (async () => {
-      const response = await fetch(ASSETS.paperColor, { mode: "cors" });
-      if (!response.ok) throw new Error(`Paper texture failed to load (${response.status}).`);
-      const bytes = await response.arrayBuffer();
-      const dataUri = await new Promise<string>((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(String(reader.result));
-        reader.onerror = () => reject(reader.error || new Error("Paper texture could not be read."));
-        reader.readAsDataURL(new Blob([bytes], { type: "image/jpeg" }));
-      });
-      const svg = PAPER_SVG_TEMPLATE.replace("__PAPER_JPEG__", dataUri);
-      const url = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml" }));
+      const compact = isCompactDevice();
+      const targetW = compact ? 512 : 1024;
+      const targetH = compact ? 300 : 600;
       try {
-        const image = new Image(); image.src = url;
+        const image = new Image();
+        image.crossOrigin = "anonymous";
+        image.src = ASSETS.paperColor;
         await image.decode();
-        return url;
-      } catch (error) { URL.revokeObjectURL(url); throw error; }
+        const canvas = document.createElement("canvas");
+        canvas.width = targetW;
+        canvas.height = targetH;
+        const ctx = canvas.getContext("2d");
+        if (!ctx) return ASSETS.paperColor;
+        ctx.drawImage(image, 0, 0, targetW, targetH);
+        const imgData = ctx.getImageData(0, 0, targetW, targetH);
+        const px = imgData.data;
+        const bias = -1.37 * 255;
+        for (let i = 0; i < px.length; i += 4) {
+          const r = px[i] * 2.4 + bias;
+          const g = px[i + 1] * 2.4 + bias;
+          const b = px[i + 2] * 2.4 + bias;
+          px[i] = r < 0 ? 0 : r > 255 ? 255 : Math.round(r);
+          px[i + 1] = g < 0 ? 0 : g > 255 ? 255 : Math.round(g);
+          px[i + 2] = b < 0 ? 0 : b > 255 ? 255 : Math.round(b);
+        }
+        ctx.putImageData(imgData, 0, 0);
+        const blob = await new Promise<Blob | null>((resolve) =>
+          canvas.toBlob(resolve, "image/jpeg", 0.86),
+        );
+        if (blob) return URL.createObjectURL(blob);
+        return canvas.toDataURL("image/jpeg", 0.86);
+      } catch {
+        // Fallback cleanly if CORS or canvas readback is restricted.
+        try {
+          const response = await fetch(ASSETS.paperColor, { mode: "cors" });
+          if (response.ok) {
+            const blob = await response.blob();
+            return URL.createObjectURL(blob);
+          }
+        } catch {
+          // Ignore network fallback error and return direct URL.
+        }
+        return ASSETS.paperColor;
+      }
     })().catch((error) => { paperSurfaceReady = undefined; throw error; });
   }
   return paperSurfaceReady;
@@ -267,7 +334,6 @@ return { applyRibbonWithdrawal };
 const { createRibbonStrips } = (() => {
 
 const X=-1.70,Y=-.20,WIDTH=.235;
-const SEGMENTS=1280,ACROSS=20,GUIDE_SAMPLES=3600;
 const clamp=v=>Math.max(0,Math.min(1,v));
 const smooth=(a,b,v)=>{const t=clamp((v-a)/(b-a));return t*t*(3-2*t);};
 const mix=(a,b,t)=>a+(b-a)*t;
@@ -307,7 +373,7 @@ bow(-.38,-.09,.22,.35,.10);bow(-.68,-.04,.27,.75);bow(-.86,.14,.25,1.60);
 bow(-.79,.33,.18,2.55);bow(-.58,.35,.14,2.85);bow(-.31,.20,.12,2.95,.10);bow(-.06,.02,.11,2.55,.55);
 bow(.05,-.15,.15,1.0,.55);bow(.19,-.37,.15,.20,.12);bow(.38,-.69,.09,-.25);bow(.46,-.92,.095,-.60);
 
-function makeGuide(contract=0,relax=0,throatSettle=0){
+function makeGuide(contract=0,relax=0,throatSettle=0,guideSamples=1600,arcDivisions=2400){
  const poses=rows.map(r=>({...r,p:r.p.clone(),n:r.n.clone()}));
  poses[4].p.z=mix(poses[4].p.z,.12,throatSettle);
  // The free bight contracts between its two necks. Retain a rounded turn;
@@ -335,38 +401,39 @@ function makeGuide(contract=0,relax=0,throatSettle=0){
   poses[i].roll*=1-.25*k;
   poses[i].fold*=1-.55*k;
  }
- const curve=new THREE.CatmullRomCurve3(poses.map(r=>r.p),false,'centripetal');curve.arcLengthDivisions=6000;
+ const curve=new THREE.CatmullRomCurve3(poses.map(r=>r.p),false,'centripetal');curve.arcLengthDivisions=arcDivisions;
  const length=curve.getLength(),points=[],sides=[],rolls=[],folds=[],tangents=[];
- const previousSide=new THREE.Vector3(),previousT=new THREE.Vector3(),q=new THREE.Quaternion(),transport=new THREE.Vector3();
- for(let i=0;i<=GUIDE_SAMPLES;i++){
-  const u=i/GUIDE_SAMPLES,t=curve.getUtoTmapping(u),p=curve.getPoint(t),tan=curve.getTangent(t).normalize();
+ const previousSide=new THREE.Vector3(),previousT=new THREE.Vector3(),q=new THREE.Quaternion(),transport=new THREE.Vector3(),tmpN=new THREE.Vector3(),fallbackSide=new THREE.Vector3(1,0,0);
+ for(let i=0;i<=guideSamples;i++){
+  const u=i/guideSamples,t=curve.getUtoTmapping(u),p=curve.getPoint(t),tan=curve.getTangent(t).normalize();
   const ri=t*(rows.length-1),r=Math.min(rows.length-2,Math.floor(ri)),f=ri-r;
-  const n=poses[r].n.clone().lerp(poses[r+1].n,f).normalize();
-  const side=new THREE.Vector3().crossVectors(n,tan);
+  tmpN.copy(poses[r].n).lerp(poses[r+1].n,f).normalize();
+  const side=new THREE.Vector3().crossVectors(tmpN,tan);
   // Parallel transport supplies a stable frame through edge turns; authored
   // surface normals align the wide ribbon face with front/back paper courses.
   if(i){q.setFromUnitVectors(previousT,tan);transport.copy(previousSide).applyQuaternion(q);}
-  if(side.lengthSq()<.015)side.copy(i?transport:new THREE.Vector3(1,0,0));
+  if(side.lengthSq()<.015)side.copy(i?transport:fallbackSide);
   side.normalize();
   if(i&&side.dot(transport)<0)side.negate();
   previousSide.copy(side);previousT.copy(tan);
   points.push(p);sides.push(side);tangents.push(tan);
   rolls.push(mix(poses[r].roll,poses[r+1].roll,f));folds.push(mix(poses[r].fold,poses[r+1].fold,f));
  }
- // Extend the drawn end in a shallow flowing curve. Arc-length lookup keeps
- // material movement uniform as it travels off the bottom/left of the screen.
- const start=points[0],backward=tangents[0].clone().negate();
- const exitHandle=start.clone().addScaledVector(backward,2.0);exitHandle.z=Math.max(start.z,exitHandle.z);
- const exitCurve=new THREE.CubicBezierCurve3(start.clone(),exitHandle,new THREE.Vector3(-9,-5,.20),new THREE.Vector3(-length-64,-14,.26));
- exitCurve.arcLengthDivisions=4000;
  const at=curve.getLengths();const releaseLength=at[Math.round(curve.arcLengthDivisions*13/(rows.length-1))];
  const bightStartLength=at[Math.round(curve.arcLengthDivisions*4/(rows.length-1))];
  const collarStartLength=at[Math.round(curve.arcLengthDivisions*51/(rows.length-1))];
  const collarEndLength=at[Math.round(curve.arcLengthDivisions*57/(rows.length-1))];
  const leftLoopStartLength=at[Math.round(curve.arcLengthDivisions*57/(rows.length-1))],leftLoopEndLength=at[Math.round(curve.arcLengthDivisions*65/(rows.length-1))];
- return {length,points,sides,rolls,folds,tangents,releaseLength,bightStartLength,collarStartLength,collarEndLength,leftLoopStartLength,leftLoopEndLength,exitCurve,exitLength:exitCurve.getLength()};
+ return {length,samples:guideSamples,points,sides,rolls,folds,tangents,releaseLength,bightStartLength,collarStartLength,collarEndLength,leftLoopStartLength,leftLoopEndLength};
 }
-const CLOSED_GUIDE=makeGuide(),REST_LENGTH=CLOSED_GUIDE.length;
+const closedGuideCache={compact:null,full:null};
+function getClosedGuide(compact){
+ const key=compact?'compact':'full';
+ if(!closedGuideCache[key]){
+  closedGuideCache[key]=makeGuide(0,0,0,compact?320:900,compact?420:1200);
+ }
+ return closedGuideCache[key];
+}
 
 class DrawnTailCurve extends THREE.Curve {
  constructor(points){super();this.controls=points;}
@@ -376,7 +443,10 @@ class DrawnTailCurve extends THREE.Curve {
  }
 }
 
-function createRibbonStrips(material){
+function createRibbonStrips(material,options={}){
+ const compact=Boolean(options.compact);
+ const SEGMENTS=compact?200:480,ACROSS=compact?6:10,GUIDE_SAMPLES=compact?320:900,ARC_DIVISIONS=compact?420:1200;
+ const CLOSED_GUIDE=getClosedGuide(compact),REST_LENGTH=CLOSED_GUIDE.length;
  const group=new THREE.Group();group.name='one-continuous-cross-wrap';
  const geometry=new THREE.BufferGeometry();
  const positions=new THREE.BufferAttribute(new Float32Array((SEGMENTS+1)*(ACROSS+1)*3),3);
@@ -388,15 +458,28 @@ function createRibbonStrips(material){
  for(let i=0;i<=SEGMENTS;i++)for(let j=0;j<=ACROSS;j++)uv.setXY(i*(ACROSS+1)+j,i/SEGMENTS*REST_LENGTH,j/ACROSS*WIDTH);
  const mesh=new THREE.Mesh(geometry,material);mesh.name='single-material-ribbon';mesh.castShadow=true;mesh.receiveShadow=true;mesh.frustumCulled=false;group.add(mesh);
  const c=new THREE.Vector3(),tangent=new THREE.Vector3(),side=new THREE.Vector3(),normal=new THREE.Vector3(),v=new THREE.Vector3();
+ const sampleMeta={roll:0,fold:0},tmpP=new THREE.Vector3(),tmpT=new THREE.Vector3(),tmpS=new THREE.Vector3(),tmpMeta={roll:0,fold:0};
  const xs=new Float64Array(ACROSS+1),zs=new Float64Array(ACROSS+1);
  let previous=-1,previousMargin=-1,disposed=false;
  let GUIDE=CLOSED_GUIDE,lost=0;
+ let lastContraction=-1,lastRelaxation=-1,lastThroatSettle=-1;
+ let lastFreeP=-1,lastFreeCut=-1,lastFreeLost=-1;
  const PULL_DIRECTION=new THREE.Vector3(-.90,-.435,0).normalize();
  const RELEASE_AT=.72;
  let free=null,cut=0;
+ function sampleGuideInto(distance,source,outP,outT,outS,outMeta){
+  const samples=source.samples;
+  const x=clamp(distance/source.length)*samples,i=Math.min(samples-1,Math.floor(x)),f=x-i;
+  outP.copy(source.points[i]).lerp(source.points[i+1],f);
+  outT.copy(source.tangents[i]).lerp(source.tangents[i+1],f).normalize();
+  outS.copy(source.sides[i]).lerp(source.sides[i+1],f).normalize();
+  outMeta.roll=mix(source.rolls[i],source.rolls[i+1],f);
+  outMeta.fold=mix(source.folds[i],source.folds[i+1],f);
+ }
  function guideState(distance,source=GUIDE){
-  const x=clamp(distance/source.length)*GUIDE_SAMPLES,i=Math.min(GUIDE_SAMPLES-1,Math.floor(x)),f=x-i;
-  return {p:source.points[i].clone().lerp(source.points[i+1],f),t:source.tangents[i].clone().lerp(source.tangents[i+1],f).normalize(),s:source.sides[i].clone().lerp(source.sides[i+1],f).normalize(),roll:mix(source.rolls[i],source.rolls[i+1],f),fold:mix(source.folds[i],source.folds[i+1],f)};
+  const p=new THREE.Vector3(),t=new THREE.Vector3(),s=new THREE.Vector3(),meta={roll:0,fold:0};
+  sampleGuideInto(distance,source,p,t,s,meta);
+  return {p,t,s,roll:meta.roll,fold:meta.fold};
  }
  function buildFreeTail(length,attachment,progress){
   if(length<1e-7)return null;
@@ -418,11 +501,11 @@ function createRibbonStrips(material){
   feedFirst.z=Math.max(.07,feedFirst.z);
   const feedMid=root.p.clone().lerp(throatIn,.42);feedMid.z+=(.50-.25*smooth(.535,.565,progress))*reversal;
   const feed=new DrawnTailCurve([root.p.clone(),feedFirst,feedMid,throatIn.clone().addScaledVector(inDirection,-handle),throatIn.clone()]);
-  feed.arcLengthDivisions=500;
+  feed.arcLengthDivisions=compact?80:160;
   const throatH1=throatIn.clone().addScaledVector(inDirection,.05);throatH1.z=.10;
   const throatH2=throatOut.clone().addScaledVector(outDirection,-.045);throatH2.z=.10;
   const throat=new THREE.CubicBezierCurve3(throatIn.clone(),throatH1,throatH2,throatOut.clone());
-  throat.arcLengthDivisions=300;
+  throat.arcLengthDivisions=compact?48:80;
   const connectorLength=span<.003?0:feed.getLength(),throatLength=throat.getLength();
   const drawnLength=Math.max(.001,length-connectorLength-throatLength);
   const origin=GUIDE.points[0].clone();origin.z+=.14*smooth(.02,.28,progress);
@@ -433,23 +516,25 @@ function createRibbonStrips(material){
   const head=origin.clone().addScaledVector(PULL_DIRECTION,reach);
   const r=Math.min(.36,drawnLength*.20);
   const straightMid=throatOut.clone().lerp(head,.45);
+  const curveArcDivs=compact?32:64;
   function curveAt(amplitude){
    const h1=throatOut.clone().addScaledVector(outDirection,r*amplitude);
    const h2=head.clone().addScaledVector(PULL_DIRECTION,-r*amplitude);
    const mid=straightMid.clone();mid.z+=Math.min(.18,drawnLength*.12)*amplitude;
-   const curve=new DrawnTailCurve([throatOut.clone(),h1,mid,h2,head.clone()]);curve.arcLengthDivisions=180;return curve;
+   const curve=new DrawnTailCurve([throatOut.clone(),h1,mid,h2,head.clone()]);curve.arcLengthDivisions=curveArcDivs;return curve;
   }
   // Keep the approved hand trajectory. At the brief feed turn, permit
   // the small additional silk length needed by the fixed knot route.
   const drawnTargetLength=Math.max(drawnLength,curveAt(.12).getLength());
   let lo=.12,hi=1,drawn;
   while(curveAt(hi).getLength()<drawnTargetLength&&hi<8)hi*=1.5;
-  for(let j=0;j<20;j++){const mid=(lo+hi)/2;drawn=curveAt(mid);if(drawn.getLength()<drawnTargetLength)lo=mid;else hi=mid;}
-  drawn=curveAt((lo+hi)/2);drawn.arcLengthDivisions=800;drawn.updateArcLengths();
+  const searchIters=compact?8:12;
+  for(let j=0;j<searchIters;j++){const mid=(lo+hi)/2;drawn=curveAt(mid);if(drawn.getLength()<drawnTargetLength)lo=mid;else hi=mid;}
+  drawn=curveAt((lo+hi)/2);drawn.arcLengthDivisions=compact?120:240;drawn.updateArcLengths();
   const actualDrawnLength=drawn.getLength(),actualLength=connectorLength+throatLength+actualDrawnLength;
   const points=[],sides=[],tangents=[],q=new THREE.Quaternion();
   let prevT=root.t.clone(),prevSide=root.s.clone().applyAxisAngle(root.t,root.roll);
-  const N=640;
+  const N=compact?120:240;
   for(let j=0;j<=N;j++){
    const d=j/N*actualLength;
    let curve,u;
@@ -463,9 +548,9 @@ function createRibbonStrips(material){
   // Keep one material orientation as the late feed settles flat under
   // the collar; do not select a different face on successive frames.
   let previousAngle=null;
-  const faceSide=new THREE.Vector3(),cross=new THREE.Vector3();
+  const faceSide=new THREE.Vector3(),cross=new THREE.Vector3(),zAxis=new THREE.Vector3(0,0,1);
   for(let j=0;j<=N;j++){
-   faceSide.crossVectors(new THREE.Vector3(0,0,1),tangents[j]);
+   faceSide.crossVectors(zAxis,tangents[j]);
    if(faceSide.lengthSq()<1e-6)continue;
    faceSide.normalize();
    let angle=Math.atan2(tangents[j].dot(cross.crossVectors(sides[j],faceSide)),sides[j].dot(faceSide));
@@ -479,34 +564,33 @@ function createRibbonStrips(material){
    const d=j/N*actualLength;
    folds[j]=root.fold*(1-smooth(0,Math.max(.02,connectorLength*.8),d));
    if(initialBlend<1){
-    const original=guideState(CLOSED_GUIDE.bightStartLength*(1-j/N),CLOSED_GUIDE);
-    points[j].lerp(original.p,1-initialBlend);
-    tangents[j].lerp(original.t,1-initialBlend).normalize();
-    const originalSide=original.s.applyAxisAngle(original.t,original.roll);
-    sides[j].lerp(originalSide,1-initialBlend);
+    sampleGuideInto(CLOSED_GUIDE.bightStartLength*(1-j/N),CLOSED_GUIDE,tmpP,tmpT,tmpS,tmpMeta);
+    points[j].lerp(tmpP,1-initialBlend);
+    tangents[j].lerp(tmpT,1-initialBlend).normalize();
+    tmpS.applyAxisAngle(tmpT,tmpMeta.roll);
+    sides[j].lerp(tmpS,1-initialBlend);
     sides[j].addScaledVector(tangents[j],-sides[j].dot(tangents[j])).normalize();
-    folds[j]=mix(original.fold,folds[j],initialBlend);
+    folds[j]=mix(tmpMeta.fold,folds[j],initialBlend);
    }
   }
   return {points,sides,tangents,folds,N,length,fold:root.fold,head:points[N].clone(),connectorLength,throatLength,drawnLength:actualDrawnLength/actualLength*length,actualLength,throatIn:throatIn.toArray(),throatOut:throatOut.toArray()};
  }
- function sample(sourceDistance){
+ function sampleInto(sourceDistance,outMeta){
   // After the knot has opened, the final draw moves the remaining strip.
   if(sourceDistance < -lost){
    const head=free?free.head:GUIDE.points[0];c.copy(head).addScaledVector(PULL_DIRECTION,-lost-sourceDistance);
    tangent.copy(PULL_DIRECTION).negate();side.copy(free?free.sides[free.N]:GUIDE.sides[0]);
-   return {roll:0,fold:0};
+   outMeta.roll=0;outMeta.fold=0;return;
   }
   if(free&&sourceDistance<cut){
    const d=cut-sourceDistance,x=clamp(d/free.length)*free.N,i=Math.min(free.N-1,Math.floor(x)),f=x-i;
    c.copy(free.points[i]).lerp(free.points[i+1],f);tangent.copy(free.tangents[i]).lerp(free.tangents[i+1],f).normalize();side.copy(free.sides[i]).lerp(free.sides[i+1],f).normalize();
-   return {roll:0,fold:mix(free.folds[i],free.folds[i+1],f)};
+   outMeta.roll=0;outMeta.fold=mix(free.folds[i],free.folds[i+1],f);return;
   }
-  const value=guideState(sourceDistance);c.copy(value.p);tangent.copy(value.t);side.copy(value.s);
-  return {roll:value.roll,fold:value.fold};
+  sampleGuideInto(sourceDistance,GUIDE,c,tangent,side,outMeta);
  }
  function settleInitialNeck(progress){
-  if(progress>=.08)return;
+  if(compact||progress>=.08)return;
   const stride=ACROSS+1,step=REST_LENGTH/SEGMENTS;
   function surface(start,end){
    const triangles=[],first=Math.max(0,Math.floor((lost+start)/step)),last=Math.min(SEGMENTS,Math.ceil((lost+end)/step));
@@ -543,24 +627,26 @@ function createRibbonStrips(material){
    const axis=new THREE.Vector3(-edge.y,edge.x,0).normalize(),angle=Math.atan2(edge.z,Math.hypot(edge.x,edge.y));
    rows.push({row,points,centre,axis,angle,flatten:0,drop:0});
   }
+  const tmpPoint=new THREE.Vector3();
   function inspect(row,flatten,apply=false){
    let required=0,lowest=Infinity;
    for(let j=0;j<=ACROSS;j++){
-    const point=row.points[j].clone().sub(row.centre).applyAxisAngle(row.axis,row.angle*flatten).add(row.centre);
-    lowest=Math.min(lowest,point.z);
-    const front=depth(left,point.x,point.y);
+    tmpPoint.copy(row.points[j]).sub(row.centre).applyAxisAngle(row.axis,row.angle*flatten).add(row.centre);
+    lowest=Math.min(lowest,tmpPoint.z);
+    const front=depth(left,tmpPoint.x,tmpPoint.y);
     // Only the exposed lower-left fold matters; its hidden return must not
     // push this strand through the flat envelope wrap underneath.
-    if(front>-Infinity&&depth(collar,point.x,point.y)<=point.z+.002)required=Math.max(required,point.z-front+gap);
-    if(apply)positions.setXYZ(row.row*stride+j,point.x,point.y,point.z);
+    if(front>-Infinity&&depth(collar,tmpPoint.x,tmpPoint.y)<=tmpPoint.z+.002)required=Math.max(required,tmpPoint.z-front+gap);
+    if(apply)positions.setXYZ(row.row*stride+j,tmpPoint.x,tmpPoint.y,tmpPoint.z);
    }
    return {required:Math.max(0,required),available:Math.max(0,lowest-flatFloor)};
   }
+  const searchIters=compact?6:10;
   for(const row of rows){
    const rest=inspect(row,0);
    if(rest.required>rest.available){
     let lo=0,hi=1;
-    for(let k=0;k<12;k++){const mid=(lo+hi)/2,state=inspect(row,mid);if(state.required<=state.available)hi=mid;else lo=mid;}
+    for(let k=0;k<searchIters;k++){const mid=(lo+hi)/2,state=inspect(row,mid);if(state.required<=state.available)hi=mid;else lo=mid;}
     row.flatten=Math.min(1,hi+.015);
    }
   }
@@ -581,18 +667,36 @@ function createRibbonStrips(material){
   }
  }
  function update(value=0,exitMargin=16){
-  if(disposed)return;const p=clamp(value);if(p===previous&&exitMargin===previousMargin)return;previous=p;previousMargin=exitMargin;
+  if(disposed)return;const p=clamp(value);if(previous>=0&&Math.abs(p-previous)<1e-4&&Math.abs(exitMargin-previousMargin)<0.05)return;previous=p;previousMargin=exitMargin;
   // Main pull: remove the A-side loop prefix, turning its slack into a longer
   // drawn tail. B and every wrapped course retain their exact world position.
   // Final draw: only after release may the remaining end travel off the paper.
-  const contraction=smooth(.02,.46,p),relaxation=smooth(.48,.70,p);
-  GUIDE=p===0?CLOSED_GUIDE:makeGuide(contraction,relaxation,smooth(0,.08,p));
+  let contraction=smooth(.02,.46,p),relaxation=smooth(.48,.70,p),throatSettle=smooth(0,.08,p);
+  if(compact){
+   contraction=Math.round(contraction*50)/50;
+   relaxation=Math.round(relaxation*50)/50;
+   throatSettle=Math.round(throatSettle*50)/50;
+  }
+  if(p===0){
+   GUIDE=CLOSED_GUIDE;
+   lastContraction=0;lastRelaxation=0;lastThroatSettle=0;
+  } else if(Math.abs(contraction-lastContraction)>1e-5||Math.abs(relaxation-lastRelaxation)>1e-5||Math.abs(throatSettle-lastThroatSettle)>1e-5){
+   GUIDE=makeGuide(contraction,relaxation,throatSettle,GUIDE_SAMPLES,ARC_DIVISIONS);
+   lastContraction=contraction;lastRelaxation=relaxation;lastThroatSettle=throatSettle;
+  }
   lost=REST_LENGTH-GUIDE.length;
   cut=mix(GUIDE.bightStartLength,GUIDE.releaseLength,smooth(.34,.67,p));
-  free=p===0?null:buildFreeTail(Math.max(0,lost+cut),cut,p);
+  if(p===0){
+   free=null;lastFreeP=0;lastFreeCut=cut;lastFreeLost=lost;
+  } else if(!(p>=.70&&lastFreeP>=.70&&Math.abs(cut-lastFreeCut)<1e-7&&Math.abs(lost-lastFreeLost)<1e-7)){
+   free=buildFreeTail(Math.max(0,lost+cut),cut,p);
+   lastFreeP=p;lastFreeCut=cut;lastFreeLost=lost;
+  }
   const withdrawal=(REST_LENGTH+exitMargin)*smooth(RELEASE_AT,1,p);
   for(let i=0;i<=SEGMENTS;i++){
-   const u=i/SEGMENTS,d=u*REST_LENGTH-withdrawal,{roll,fold}=sample(d-lost);
+   const u=i/SEGMENTS,d=u*REST_LENGTH-withdrawal;
+   sampleInto(d-lost,sampleMeta);
+   const roll=sampleMeta.roll,fold=sampleMeta.fold;
    applyRibbonWithdrawal(c,tangent,side,p);
    side.applyAxisAngle(tangent,roll);normal.crossVectors(tangent,side).normalize();
    xs[0]=0;zs[0]=0;
@@ -627,8 +731,8 @@ const { createRibbonContact } = (() => {
 
 // Two projections preserve both the close contact and the shadow of raised silk.
 // The receiver remains exactly aligned with the paper, independent of its tilt.
-function createRibbonContact(renderer,scene,rig,occluder){
-  const resolution=1536;
+function createRibbonContact(renderer,scene,rig,occluder,compact=false){
+  const resolution=compact?256:1024;
   const contact=new THREE.WebGLRenderTarget(resolution,resolution);
   const cast=new THREE.WebGLRenderTarget(resolution,resolution);
   const intermediate=new THREE.WebGLRenderTarget(resolution,resolution,{depthBuffer:false});
@@ -656,7 +760,7 @@ function createRibbonContact(renderer,scene,rig,occluder){
   });
   const blurScene=new THREE.Scene();
   const blur=new THREE.ShaderMaterial({
-    uniforms:{source:{value:contact.texture},direction:{value:new THREE.Vector2(1/resolution,0)}},
+    uniforms:{source:{value:contact.texture},direction:{value:new THREE.Vector2(1/1536,0)}},
     vertexShader:`varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}`,
     fragmentShader:`uniform sampler2D source;uniform vec2 direction;varying vec2 vUv;void main(){vec4 c=texture2D(source,vUv)*.227027;c+=texture2D(source,vUv+direction*1.384615)*.316216;c+=texture2D(source,vUv-direction*1.384615)*.316216;c+=texture2D(source,vUv+direction*3.230769)*.070270;c+=texture2D(source,vUv-direction*3.230769)*.070270;gl_FragColor=c;}`,
     depthTest:false,depthWrite:false,
@@ -674,10 +778,10 @@ function createRibbonContact(renderer,scene,rig,occluder){
     renderer.setRenderTarget(target);renderer.render(scene,camera);
     scene.overrideMaterial=null;
     blur.uniforms.source.value=target.texture;
-    blur.uniforms.direction.value.set(softness/resolution,0);
+    blur.uniforms.direction.value.set(softness/1536,0);
     renderer.setRenderTarget(intermediate);renderer.render(blurScene,camera);
     blur.uniforms.source.value=intermediate.texture;
-    blur.uniforms.direction.value.set(0,softness/resolution);
+    blur.uniforms.direction.value.set(0,softness/1536);
     renderer.setRenderTarget(target);renderer.render(blurScene,camera);
   }
   return {
@@ -720,8 +824,8 @@ const smooth = (from, to, value) => {
  * original coordinates, making the complete peel reversible under scrolling.
  * The caller owns map/bumpMap/inkMap; dispose() only releases this helper's resources.
  */
-function createVellum({ bumpMap = null, map = null, inkMap = null } = {}) {
-  const geometry = new THREE.PlaneGeometry(WIDTH, HEIGHT, 30, 54);
+function createVellum({ bumpMap = null, map = null, inkMap = null, compact = false } = {}) {
+  const geometry = new THREE.PlaneGeometry(WIDTH, HEIGHT, compact ? 18 : 30, compact ? 30 : 54);
   const positions = geometry.getAttribute('position');
   const originals = new Float32Array(positions.array);
   positions.setUsage(THREE.DynamicDrawUsage);
@@ -729,6 +833,7 @@ function createVellum({ bumpMap = null, map = null, inkMap = null } = {}) {
   // Art-directed scattering: blur the scene beneath the sheet, then mix in
   // diffuse cream paper. This is not a physically exact transmission model.
   const material = new THREE.ShaderMaterial({
+    defines: compact ? { LI_COMPACT: 1 } : {},
     uniforms: {
       tScene: { value: null },
       uResolution: { value: new THREE.Vector2(1, 1) },
@@ -782,6 +887,15 @@ function createVellum({ bumpMap = null, map = null, inkMap = null } = {}) {
         vec3 underneath = uPaperColor;
 
         if (uHasScene > 0.5) {
+          #ifdef LI_COMPACT
+          // Fast 5-tap cross blur on mobile GPUs.
+          underneath = sceneSample(screenUv) * 4.0;
+          underneath += sceneSample(screenUv + vec2(stepUv.x, 0.0));
+          underneath += sceneSample(screenUv - vec2(stepUv.x, 0.0));
+          underneath += sceneSample(screenUv + vec2(0.0, stepUv.y));
+          underneath += sceneSample(screenUv - vec2(0.0, stepUv.y));
+          underneath /= 8.0;
+          #else
           // Nine samples, separable-Gaussian weights summing to sixteen.
           underneath = sceneSample(screenUv) * 4.0;
           underneath += sceneSample(screenUv + vec2(stepUv.x, 0.0)) * 2.0;
@@ -793,6 +907,7 @@ function createVellum({ bumpMap = null, map = null, inkMap = null } = {}) {
           underneath += sceneSample(screenUv + vec2(stepUv.x, -stepUv.y));
           underneath += sceneSample(screenUv + vec2(-stepUv.x, stepUv.y));
           underneath /= 16.0;
+          #endif
         }
 
         float fibre = 0.0;
@@ -995,10 +1110,12 @@ function drawLogo(context, logo, x, y, width) {
   context.drawImage(logo, x, y, width, width / LOGO_RATIO);
 }
 
-function makeVellum() {
-  const { canvas, context } = surface(800, 1240);
+function makeVellum(compact = false) {
+  const w = compact ? 400 : 800;
+  const h = compact ? 620 : 1240;
+  const { canvas, context } = surface(w, h);
   const rng = random(67);
-  const pixels = context.createImageData(800, 1240);
+  const pixels = context.createImageData(w, h);
   for (let i = 0; i < pixels.data.length; i += 4) {
     const noise = rng() * 4;
     pixels.data[i] = 250 + noise;
@@ -1007,8 +1124,9 @@ function makeVellum() {
     pixels.data[i + 3] = 255;
   }
   context.putImageData(pixels, 0, 0);
-  for (let i = 0; i < 3800; i++) {
-    const x = rng() * 800, y = rng() * 1240;
+  const strokes = compact ? 1200 : 2400;
+  for (let i = 0; i < strokes; i++) {
+    const x = rng() * w, y = rng() * h;
     context.strokeStyle = rng() > .5 ? 'rgba(255,255,249,.16)' : 'rgba(206,192,158,.085)';
     context.lineWidth = .4 + rng() * .65;
     context.beginPath();
@@ -1019,9 +1137,11 @@ function makeVellum() {
   return canvas;
 }
 
-function makeVellumInk(logo, fontFamily, vellumOptions = {}) {
-  const { canvas, context } = surface(1200, 1860);
-  context.scale(3, 3);
+function makeVellumInk(logo, fontFamily, vellumOptions = {}, compact = false) {
+  const w = compact ? 800 : 1200;
+  const h = compact ? 1240 : 1860;
+  const { canvas, context } = surface(w, h);
+  context.scale(compact ? 2 : 3, compact ? 2 : 3);
   context.textAlign = 'center';
   context.textBaseline = 'alphabetic';
 
@@ -1053,7 +1173,7 @@ function makeVellumInk(logo, fontFamily, vellumOptions = {}) {
   return canvas;
 }
 
-async function createVellumMaterials(fontFamily = "Arial, sans-serif", vellumOptions = {}) {
+async function createVellumMaterials(fontFamily = "Arial, sans-serif", vellumOptions = {}, compact = false) {
   const [, logo, paperBumpImage] = await Promise.all([
     document.fonts.load(`400 24px ${fontFamily}`),
     vellumOptions.vellumTitle ? Promise.resolve(null) : loadLogo(),
@@ -1073,14 +1193,14 @@ async function createVellumMaterials(fontFamily = "Arial, sans-serif", vellumOpt
     map.magFilter = THREE.LinearFilter;
     map.minFilter = THREE.LinearMipmapLinearFilter;
     map.generateMipmaps = true;
-    map.anisotropy = 8;
+    map.anisotropy = compact ? 2 : 8;
     maps.push(map);
     return map;
   };
   return {
     paperBump: texture(paperBumpImage, true),
-    vellumMap: texture(makeVellum()),
-    vellumInkMap: texture(makeVellumInk(logo, fontFamily, vellumOptions)),
+    vellumMap: texture(makeVellum(compact)),
+    vellumInkMap: texture(makeVellumInk(logo, fontFamily, vellumOptions, compact)),
     dispose() { maps.forEach(map => map.dispose()); },
   };
 }
@@ -1094,59 +1214,210 @@ const { createVellumOverlay } = (() => {
 // The envelope and readable card stay in the original DOM. This renderer owns
 // only the selected WebGL sheet and its shadow. A private card snapshot lets
 // the original scattering shader see the actual design beneath the vellum.
-async function snapshotCard(card) {
+async function snapshotCard(card, compact = false) {
   await document.fonts.ready;
-  const clone = card.cloneNode(true);
-  const sourceNodes = [card, ...card.querySelectorAll('*')];
-  const cloneNodes = [clone, ...clone.querySelectorAll('*')];
-  const copyStyle = (source, target, pseudo) => {
-    const computed = getComputedStyle(source, pseudo);
-    const properties=['display','position','width','height','top','right','bottom','left','box-sizing','margin','padding','border','border-top','border-right','border-bottom','border-left','border-radius','box-shadow','background','background-size','background-repeat','background-position','opacity','mix-blend-mode','z-index','overflow','font-family','font-size','font-weight','font-style','font-kerning','line-height','letter-spacing','color','text-align','text-shadow','text-transform','text-wrap','white-space','flex-direction','justify-content','align-items','gap','max-width','min-width','transform','transform-origin'];
-    for (const property of properties) target.style.setProperty(property, computed.getPropertyValue(property));
-    return computed;
-  };
-  sourceNodes.forEach((source, index) => {
-    const target = cloneNodes[index];
-    copyStyle(source, target);
-    for (const pseudo of ['::before', '::after']) {
-      const computed = getComputedStyle(source, pseudo);
-      if (computed.content === 'none' || computed.content === 'normal') continue;
-      const surface = document.createElement('span');
-      copyStyle(source, surface, pseudo);
-      if (pseudo === '::before') target.prepend(surface); else target.append(surface);
-    }
-  });
-  clone.querySelector('.li-card-extension')?.remove();
-  Object.assign(clone.style, {position:'absolute', left:'0px', top:'0px', width:'400px', height:'620px', transform:'none', margin:'0', boxShadow:'none', willChange:'auto'});
-  const fontRules = [];
-  for (const sheet of document.styleSheets) {
-    try { for (const rule of sheet.cssRules) if (rule.type === CSSRule.FONT_FACE_RULE) fontRules.push(rule.cssText); } catch {}
-  }
-  const markup = new XMLSerializer().serializeToString(clone);
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1860" viewBox="0 0 400 620"><foreignObject width="400" height="620"><div xmlns="http://www.w3.org/1999/xhtml"><style>${fontRules.join('\n')}</style>${markup}</div></foreignObject></svg>`;
-  const image = new Image();
-  image.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
-  await image.decode();
+  const snapScale = compact ? 1.5 : 2;
+  const W = 400;
+  const H = 620;
   const canvas = document.createElement('canvas');
-  canvas.width = 1200; canvas.height = 1860;
-  canvas.getContext('2d').drawImage(image, 0, 0);
+  canvas.width = W * snapScale;
+  canvas.height = H * snapScale;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) {
+    const tex = new THREE.CanvasTexture(canvas);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    return tex;
+  }
+  ctx.scale(snapScale, snapScale);
+
+  // 100% opaque cream card stock + radial highlight + inner hairline frame.
+  ctx.fillStyle = '#f9f6ed';
+  ctx.fillRect(0, 0, W, H);
+  const linear = ctx.createLinearGradient(0, 0, 380, H);
+  linear.addColorStop(0, '#f7f4e9');
+  linear.addColorStop(0.43, '#fcfaf2');
+  linear.addColorStop(1, '#f3efe2');
+  ctx.fillStyle = linear;
+  ctx.fillRect(0, 0, W, H);
+
+  const radial = ctx.createRadialGradient(40, 0, 0, 40, 0, 340);
+  radial.addColorStop(0, 'rgba(255, 253, 245, 0.65)');
+  radial.addColorStop(1, 'rgba(255, 253, 245, 0)');
+  ctx.fillStyle = radial;
+  ctx.fillRect(0, 0, W, H);
+
+  ctx.strokeStyle = 'rgba(212, 199, 173, 0.55)';
+  ctx.lineWidth = 1;
+  ctx.strokeRect(15.5, 15.5, W - 31, H - 31);
+
+  const fontFamily = getComputedStyle(card).fontFamily || "'Cormorant Garamond', Georgia, serif";
+  const setTracking = (val) => {
+    if ('letterSpacing' in ctx) ctx.letterSpacing = val;
+  };
+  const extractLines = (el) => {
+    if (!el) return [];
+    const lines = [''];
+    const walk = (node) => {
+      if (node.nodeType === 3) {
+        lines[lines.length - 1] += node.nodeValue || '';
+      } else if (node.nodeType === 1) {
+        if (node.tagName === 'BR') lines.push('');
+        else for (const child of node.childNodes) walk(child);
+      }
+    };
+    walk(el);
+    return lines.map(s => s.replace(/\s+/g, ' ').trim()).filter(Boolean);
+  };
+  const wrapLines = (text, maxWidth) => {
+    const words = text.split(/\s+/).filter(Boolean);
+    const out = [];
+    let current = '';
+    for (const w of words) {
+      const candidate = current ? `${current} ${w}` : w;
+      if (ctx.measureText(candidate).width > maxWidth && current) {
+        out.push(current);
+        current = w;
+      } else {
+        current = candidate;
+      }
+    }
+    if (current) out.push(current);
+    return out;
+  };
+
+  const wordmarkText = card.querySelector('.li-card-wordmark')?.textContent?.trim() || '';
+  const eyebrowText = card.querySelector('.li-card-eyebrow')?.textContent?.trim() || '';
+  const headlineLines = extractLines(card.querySelector('h2'));
+  const ageText = card.querySelector('.li-card-age')?.textContent?.trim() || '';
+  const bodyText = card.querySelector('.li-card-body')?.textContent?.replace(/\s+/g, ' ').trim() || '';
+  const detailRows = Array.from(card.querySelectorAll('.li-card-detail-row')).map((row) => ({
+    label: row.querySelector('.li-card-detail-label')?.textContent?.trim() || '',
+    value: row.querySelector('.li-card-detail-value')?.textContent?.trim() || '',
+  }));
+  const signatureText = card.querySelector('.li-card-signature')?.textContent?.trim() || '';
+
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'alphabetic';
+
+  if (wordmarkText) {
+    ctx.font = `400 11px ${fontFamily}`;
+    setTracking('3px');
+    ctx.fillStyle = '#8f8168';
+    ctx.fillText(wordmarkText.toUpperCase(), W / 2, 52);
+  }
+
+  if (signatureText) {
+    ctx.font = `400 11.5px ${fontFamily}`;
+    setTracking('0.5px');
+    ctx.fillStyle = '#a38c6e';
+    ctx.fillText(signatureText, W / 2, 582);
+  }
+
+  // Measure middle block height so it sits centered like flex justify-content: space-between.
+  ctx.font = `300 14.5px ${fontFamily}`;
+  setTracking('0px');
+  const wrappedBody = bodyText ? wrapLines(bodyText, 258) : [];
+
+  let blockH = 0;
+  if (eyebrowText) blockH += 19;
+  if (headlineLines.length) blockH += headlineLines.length * 39;
+  if (ageText) blockH += 25;
+  blockH += 37; // divider
+  if (wrappedBody.length) blockH += wrappedBody.length * 22;
+  if (detailRows.length) blockH += 16 + detailRows.length * 29;
+
+  let y = Math.round(315 - blockH / 2);
+
+  if (eyebrowText) {
+    ctx.font = `500 10.5px ${fontFamily}`;
+    setTracking('2.3px');
+    ctx.fillStyle = '#8f8168';
+    ctx.fillText(eyebrowText.toUpperCase(), W / 2, y + 10);
+    y += 19;
+  }
+
+  if (headlineLines.length) {
+    ctx.font = `400 36px ${fontFamily}`;
+    setTracking('0px');
+    ctx.fillStyle = '#3c3a32';
+    for (const line of headlineLines) {
+      ctx.fillText(line, W / 2, y + 32);
+      y += 39;
+    }
+  }
+
+  if (ageText) {
+    ctx.font = `500 12.5px ${fontFamily}`;
+    setTracking('2.2px');
+    ctx.fillStyle = '#94533f';
+    ctx.fillText(ageText.toUpperCase(), W / 2, y + 18);
+    y += 25;
+  }
+
+  // Ornamental divider
+  ctx.fillStyle = 'rgba(173, 153, 118, 0.48)';
+  ctx.fillRect(W / 2 - 16, y + 18, 32, 1);
+  y += 37;
+
+  if (wrappedBody.length) {
+    ctx.font = `300 14.5px ${fontFamily}`;
+    setTracking('0px');
+    ctx.fillStyle = '#686254';
+    for (const line of wrappedBody) {
+      ctx.fillText(line, W / 2, y + 14);
+      y += 22;
+    }
+  }
+
+  if (detailRows.length) {
+    y += 16;
+    const leftX = 68;
+    const rightX = 332;
+    ctx.strokeStyle = 'rgba(212, 199, 173, 0.52)';
+    ctx.lineWidth = 1;
+    for (const row of detailRows) {
+      ctx.beginPath();
+      ctx.moveTo(66, y + 0.5);
+      ctx.lineTo(334, y + 0.5);
+      ctx.stroke();
+
+      ctx.font = `400 10px ${fontFamily}`;
+      setTracking('1.4px');
+      ctx.fillStyle = '#8f8168';
+      ctx.textAlign = 'left';
+      ctx.fillText(row.label.toUpperCase(), leftX, y + 19);
+
+      ctx.font = `500 12.5px ${fontFamily}`;
+      setTracking('0px');
+      ctx.fillStyle = '#3c3a32';
+      ctx.textAlign = 'right';
+      ctx.fillText(row.value, rightX, y + 19);
+
+      y += 29;
+    }
+    ctx.beginPath();
+    ctx.moveTo(66, y + 0.5);
+    ctx.lineTo(334, y + 0.5);
+    ctx.stroke();
+  }
+
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
-  texture.anisotropy = 8;
+  texture.anisotropy = compact ? 2 : 8;
   return texture;
 }
 
-async function createVellumOverlay(section, vellumOptions = {}) {
+async function createVellumOverlay(section, vellumOptions = {}, compact = false) {
   const stage = section.querySelector('.li-stage');
   const cardElement = section.querySelector('.li-card');
   const [maps, cardMap] = await Promise.all([
-    createVellumMaterials(getComputedStyle(section).fontFamily, vellumOptions),
-    snapshotCard(cardElement),
+    createVellumMaterials(getComputedStyle(section).fontFamily, vellumOptions, compact),
+    snapshotCard(cardElement, compact),
   ]);
   let renderer;
-  try { renderer = new THREE.WebGLRenderer({alpha:true, antialias:true, powerPreference:'high-performance'}); }
+  try { renderer = new THREE.WebGLRenderer({alpha:true, antialias:!compact, powerPreference:'high-performance'}); }
   catch (error) { maps.dispose(); cardMap.dispose(); throw error; }
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.setPixelRatio(Math.min(devicePixelRatio, compact ? 1 : 2));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.NeutralToneMapping;
   renderer.toneMappingExposure = 1.10;
@@ -1154,7 +1425,7 @@ async function createVellumOverlay(section, vellumOptions = {}) {
   const canvas = renderer.domElement;
   canvas.className = 'li-webgl-vellum';
   canvas.setAttribute('aria-hidden', 'true');
-  Object.assign(canvas.style, {position:'absolute', inset:'0', width:'100%', height:'100%', pointerEvents:'none', zIndex:'2'});
+  Object.assign(canvas.style, {position:'absolute', inset:'0', width:'100%', height:'100%', pointerEvents:'none', zIndex:'2', visibility:'hidden'});
   cardElement.after(canvas);
 
   const scene = new THREE.Scene();
@@ -1172,22 +1443,23 @@ async function createVellumOverlay(section, vellumOptions = {}) {
   });
   const shadow = new THREE.Mesh(new THREE.PlaneGeometry(4, 6.2), shadowMaterial);
   shadow.position.z = .007; group.add(shadow);
-  const vellum = createVellum({bumpMap:maps.paperBump, map:maps.vellumMap, inkMap:maps.vellumInkMap});
+  const vellum = createVellum({bumpMap:maps.paperBump, map:maps.vellumMap, inkMap:maps.vellumInkMap, compact});
   group.add(vellum.mesh);
+  const rtScale = compact ? 0.35 : 0.75;
   const target = new THREE.WebGLRenderTarget(1, 1, {depthBuffer:true});
-  let width=0, height=0, background=null, disposed=false;
+  // Pre-compile WebGL shaders before scroll reaches the vellum peel so there is no mid-scroll hitch.
+  renderer.compile(scene, camera);
+  let width=0, height=0, background=null, disposed=false, lastTheme='';
+  let lastVisible=false, markedReady=false, lastState=null;
 
-  function resize(w, h) {
-    width=w; height=h;
-    camera.left=-w/200; camera.right=w/200; camera.top=h/200; camera.bottom=-h/200;
-    camera.updateProjectionMatrix(); renderer.setSize(w, h, false);
-    const size=renderer.getDrawingBufferSize(new THREE.Vector2());
-    target.setSize(size.x, size.y); vellum.setBackground(target.texture, size.x, size.y);
+  function drawBackground(themeValue) {
+    lastTheme = themeValue;
     background?.dispose();
-    const surface=document.createElement('canvas'); surface.width=w; surface.height=h;
+    const bgSize = 256;
+    const surface=document.createElement('canvas'); surface.width=bgSize; surface.height=bgSize;
     const ctx=surface.getContext('2d');
     // Match the existing stage's cream radial backdrop in the offscreen pass.
-    ctx.save(); ctx.translate(w*.5,h*.4); ctx.scale(w,h);
+    ctx.save(); ctx.translate(bgSize*.5,bgSize*.4); ctx.scale(bgSize,bgSize);
     const gradient=ctx.createRadialGradient(0,0,0,0,0,.6);
     const palette=getComputedStyle(stage);
     gradient.addColorStop(0,palette.getPropertyValue('--li-stage-center').trim()||'#faf9f0'); gradient.addColorStop(.7,palette.getPropertyValue('--li-stage-edge').trim()||'#f5f3e8');
@@ -1195,23 +1467,55 @@ async function createVellumOverlay(section, vellumOptions = {}) {
     background=new THREE.CanvasTexture(surface);background.colorSpace=THREE.SRGBColorSpace;
   }
 
+  function resize(w, h, themeValue) {
+    width=w; height=h;
+    camera.left=-w/200; camera.right=w/200; camera.top=h/200; camera.bottom=-h/200;
+    camera.updateProjectionMatrix(); renderer.setSize(w, h, false);
+    const size=renderer.getDrawingBufferSize(new THREE.Vector2());
+    target.setSize(Math.max(1, Math.round(size.x * rtScale)), Math.max(1, Math.round(size.y * rtScale)));
+    vellum.setBackground(target.texture, size.x, size.y);
+    if(!background || themeValue!==lastTheme) drawBackground(themeValue);
+  }
+
   function render(state) {
     if(disposed) return;
-    if(state.width!==width || state.height!==height) resize(state.width,state.height);
+    if(!state.active){
+      if(lastVisible){
+        canvas.style.visibility='hidden';
+        lastVisible=false;
+      }
+      lastState=null;
+      return;
+    }
+    if(lastState &&
+      lastState.width===state.width && lastState.height===state.height &&
+      lastState.cardScale===state.cardScale && lastState.cardX===state.cardX &&
+      lastState.cardY===state.cardY && lastState.angle===state.angle &&
+      lastState.peel===state.peel && lastState.zIndex===state.zIndex &&
+      lastState.active===state.active && lastState.theme===state.theme) {
+      return;
+    }
+    lastState = {...state};
+    const themeValue = state.theme || '';
+    if(state.width!==width || state.height!==height) resize(state.width,state.height,themeValue);
+    else if(themeValue!==lastTheme) drawBackground(themeValue);
+    vellum.update(state.peel,0);
+    const visible=vellum.mesh.visible;
+    if(lastVisible !== visible) {
+      canvas.style.visibility=visible?'visible':'hidden';
+      lastVisible = visible;
+    }
+    if(!visible) return;
     group.position.set(state.cardX/100,(-height*.06-state.cardY)/100,0);
     group.rotation.z=-state.angle*Math.PI/180;
     group.scale.setScalar(state.cardScale);
     canvas.style.zIndex=String(state.zIndex);
-    vellum.update(state.peel,0);
     shadowMaterial.uniforms.peel.value=state.peel;
-    const visible=vellum.mesh.visible;
-    canvas.style.visibility=visible?'visible':'hidden';
-    if(!visible) return;
     vellum.mesh.visible=false;proxy.visible=true;scene.background=background;
     renderer.setRenderTarget(target);renderer.render(scene,camera);
     renderer.setRenderTarget(null);proxy.visible=false;scene.background=null;vellum.mesh.visible=true;
     renderer.render(scene,camera);
-    section.dataset.vellum='ready';
+    if(!markedReady){section.dataset.vellum='ready';markedReady=true;}
   }
   function contextLost(event){event.preventDefault();dispose();section.dataset.vellum='unavailable';}
   canvas.addEventListener('webglcontextlost',contextLost);
@@ -1232,11 +1536,11 @@ return { createVellumOverlay };
 const { createRibbonOverlay } = (() => {
 
 // Photographed crepe-satin normals and roughness: Poly Haven / colormass, CC0.
-function loadSilk(renderer, invalidate) {
+function loadSilk(renderer, invalidate, compact = false) {
   const loader = new THREE.TextureLoader();
   const configure = texture => {
     texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
-    texture.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+    texture.anisotropy = Math.min(compact ? 2 : 8, renderer.capabilities.getMaxAnisotropy());
     return texture;
   };
   const normal = configure(loader.load(ASSETS.silkNormal, invalidate));
@@ -1249,13 +1553,13 @@ function loadSilk(renderer, invalidate) {
   return {normal,rough,color,dispose(){normal.dispose();rough.dispose();color.dispose();}};
 }
 
-function createRibbonOverlay(section) {
+function createRibbonOverlay(section, compact = false) {
   const stage=section.querySelector('.li-stage');
-  const renderer=new THREE.WebGLRenderer({alpha:true,antialias:true,powerPreference:'high-performance'});
-  renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+  const renderer=new THREE.WebGLRenderer({alpha:true,antialias:!compact,powerPreference:'high-performance'});
+  renderer.setPixelRatio(Math.min(devicePixelRatio, compact ? 1.25 : 2));
   renderer.outputColorSpace=THREE.SRGBColorSpace;
   renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=.94;
-  renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+  renderer.shadowMap.enabled=!compact;renderer.shadowMap.type=compact?THREE.PCFShadowMap:THREE.PCFSoftShadowMap;
   renderer.setClearColor(0,0);
   const canvas=renderer.domElement;canvas.className='li-ribbon-canvas';canvas.setAttribute('aria-hidden','true');stage.append(canvas);
   const scene=new THREE.Scene(),rig=new THREE.Group();scene.add(rig);
@@ -1267,19 +1571,25 @@ function createRibbonOverlay(section) {
   scene.environmentRotation.set(.1,.85,-.52);
   room.dispose();pmrem.dispose();
   const key=new THREE.DirectionalLight(0xfff5e9,1.36);key.position.set(-4.5,6,4.2);scene.add(key);
-  key.castShadow=true;key.shadow.mapSize.set(2048,2048);
+  key.castShadow=!compact;key.shadow.mapSize.set(compact?512:1024,compact?512:1024);
   Object.assign(key.shadow.camera,{left:-4,right:4,top:3,bottom:-3,near:.1,far:24});
   key.shadow.camera.updateProjectionMatrix();key.shadow.bias=-.00001;key.shadow.normalBias=.0015;key.shadow.radius=2;
   const fill=new THREE.DirectionalLight(0xf4f6ff,.17);fill.position.set(4,-2,6);scene.add(fill);
   let lastState,disposed=false;
-  const silk=loadSilk(renderer,()=>{if(lastState&&!disposed)update(lastState);});
-  const material=new THREE.MeshPhysicalMaterial({
-    color:0x94533f,map:silk.color,normalMap:silk.normal,normalScale:new THREE.Vector2(.32,.32),
-    roughnessMap:silk.rough,roughness:.35,metalness:0,
-    sheen:.48,sheenColor:new THREE.Color(0xd99e7d),sheenRoughness:.46,
-    anisotropy:.88,anisotropyRotation:Math.PI/2,specularIntensity:.66,
-    side:THREE.DoubleSide,
-  });
+  const silk=loadSilk(renderer,()=>{if(lastState&&!disposed)update(lastState,true);},compact);
+  const material=compact
+    ? new THREE.MeshStandardMaterial({
+        color:0x94533f,map:silk.color,normalMap:silk.normal,normalScale:new THREE.Vector2(.32,.32),
+        roughnessMap:silk.rough,roughness:.42,metalness:0,
+        side:THREE.DoubleSide,
+      })
+    : new THREE.MeshPhysicalMaterial({
+        color:0x94533f,map:silk.color,normalMap:silk.normal,normalScale:new THREE.Vector2(.32,.32),
+        roughnessMap:silk.rough,roughness:.35,metalness:0,
+        sheen:.48,sheenColor:new THREE.Color(0xd99e7d),sheenRoughness:.46,
+        anisotropy:.88,anisotropyRotation:Math.PI/2,specularIntensity:.66,
+        side:THREE.DoubleSide,
+      });
   // Recolour the CC0 satin to muted copper without retaining its yellow tint.
   // Roughness has a floor so folds catch long soft highlights rather than
   // producing the polished-metal appearance of a low-roughness map alone.
@@ -1301,24 +1611,30 @@ roughnessFactor=.34+.14*texture2D(roughnessMap,vRoughnessMapUv).g;
 #endif
 `);
   };
-  const ribbon=createRibbonStrips(material);rig.add(ribbon.group);
+  const ribbon=createRibbonStrips(material,{compact});rig.add(ribbon.group);
   const occluder=new THREE.Mesh(new THREE.PlaneGeometry(6.8,4.4),new THREE.MeshBasicMaterial({colorWrite:false}));
   occluder.renderOrder=-1;rig.add(occluder);
-  const contact=createRibbonContact(renderer,scene,rig,occluder);
-  let width=0,height=0,lastProgress=-1;
-  function update(state){
+  const contact=createRibbonContact(renderer,scene,rig,occluder,compact);
+  renderer.compile(scene,camera);
+  let width=0,height=0,lastProgress=-1,lastContactProgress=-1,lastScale=-1,lastAngle=NaN,lastY=NaN,lastVisible=null,markedReady=false;
+  const contactThreshold=compact?0.014:0.001;
+  function update(state,force=false){
     if(disposed)return;lastState=state;
     const {width:w,height:h,scale,angle,y,progress}=state;
-    const visible=progress<1;canvas.style.visibility=visible?'visible':'hidden';
+    const visible=progress<1;
+    if(lastVisible!==visible){canvas.style.visibility=visible?'visible':'hidden';lastVisible=visible;}
     if(!visible)return;
+    if(!force && w===width && h===height && scale===lastScale && angle===lastAngle && y===lastY && progress===lastProgress)return;
     if(w!==width||h!==height){width=w;height=h;renderer.setSize(w,h,false);camera.left=-w/200;camera.right=w/200;camera.top=h/200;camera.bottom=-h/200;camera.updateProjectionMatrix();}
     ribbon.update(progress,Math.max(16,w/(100*scale)+4));
-    if(progress!==lastProgress){
+    if(lastContactProgress<0||Math.abs(progress-lastContactProgress)>=contactThreshold||progress===0||progress>=0.99){
       rig.position.set(0,0,0);rig.rotation.set(0,0,0);rig.scale.setScalar(1);
-      contact.update();lastProgress=progress;
+      contact.update();lastContactProgress=progress;
     }
+    lastProgress=progress;lastScale=scale;lastAngle=angle;lastY=y;
     rig.position.set(0,(-height*.06-y)/100,0);rig.rotation.z=-angle*Math.PI/180;rig.scale.setScalar(scale);
-    renderer.render(scene,camera);section.dataset.ribbon='ready';
+    renderer.render(scene,camera);
+    if(!markedReady){section.dataset.ribbon='ready';markedReady=true;}
   }
   function dispose(){if(disposed)return;disposed=true;ribbon.dispose();silk.dispose();material.dispose();contact.dispose();occluder.geometry.dispose();occluder.material.dispose();environment.dispose();key.shadow.dispose();renderer.dispose();canvas.remove();}
   function onLoss(event){event.preventDefault();dispose();section.dataset.ribbon='unavailable';}
@@ -1333,6 +1649,7 @@ return { createRibbonOverlay };
 const { mountEnvelope } = (() => {
 // One scroll position controls every layer. No wheel interception or playback timeline.
 function mountEnvelope(section, options = {}) {
+  const compact = isCompactDevice();
   const stage = section.querySelector('.li-stage');
   const layers = [...section.querySelectorAll('.li-envelope')];
   const flapLayer = section.querySelector('.li-flap-layer');
@@ -1340,11 +1657,6 @@ function mountEnvelope(section, options = {}) {
   const card = section.querySelector('.li-card');
   const cardInner = section.querySelector('.li-card-inner');
   const cardExtension = section.querySelector('.li-card-extension');
-  let overlay=null, disposed=false;
-  createVellumOverlay(section, {
-    vellumTitle: options.vellumTitle,
-    vellumSubtitle: options.vellumSubtitle,
-  }).then(value=>{if(disposed)value.dispose();else{overlay=value;schedule();}}).catch(error=>{section.dataset.vellum='unavailable';console.error('Vellum could not start',error);});
   const shadow = section.querySelector('.li-table-shadow');
   const footer = section.querySelector('.li-stage-footer');
   const cue = section.querySelector('.li-scroll-cue');
@@ -1352,20 +1664,31 @@ function mountEnvelope(section, options = {}) {
   const skip = section.querySelector('.li-skip');
   const replay = section.querySelector('.li-replay');
   const media = matchMedia('(prefers-reduced-motion: reduce)');
+  let overlay=null, disposed=false;
   let ribbon=null;
-  try{ribbon=createRibbonOverlay(section);}catch(error){console.error('Ribbon could not start',error);}
+  try{ribbon=createRibbonOverlay(section, compact);}catch(error){console.error('Ribbon could not start',error);}
   let frame = 0, width = 0, height = 0, start = 0, travel = 1;
-  let openingTravel = 1, zoomTravel = 0, readTravel = 0, fullCardHeight = 620, zoomScale = 1, topMargin = 34;
+  let openingTravel = 1, zoomTravel = 0, readTravel = 0, fullCardHeight = 620, baseCardHeight = 620, zoomScale = 1, renderScale = 1, topMargin = 34;
+  let lastCardInnerHeight = 0;
+  let pinTrigger = null, isRefreshing = false, refreshFrame = 0;
+  let envHidden = false, cardMode = '', lastCardHeight = -1, lastFlapZ = '', lastCardZ = '';
+  let lastExtOpacity = '', lastExtPointer = '', lastFooterOpacity = '', lastFooterPointer = '';
+  let lastCueOpacity = '', lastHeadingOpacity = '', lastCueText = '';
+  let lastComplete = '', lastHasExtension = '', lastZoomed = '';
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
   const ease = (a, b, p) => { const t = clamp((p-a)/(b-a)); return t*t*(3-2*t); };
   const mix = (a, b, t) => a+(b-a)*t;
   const unwrapLabel = options.scrollUnwrapLabel || 'Scroll slowly to unwrap';
   const openLabel = options.scrollOpenLabel || 'Scroll slowly to open';
+  const getScrollTop = () => {
+    const sm = ScrollSmoother.get();
+    return sm ? sm.scrollTop() : window.scrollY;
+  };
 
   function render() {
     frame = 0;
     const hasExtension = Boolean(cardExtension);
-    const scrolled = Math.max(0, window.scrollY - start);
+    const scrolled = Math.max(0, getScrollTop() - start);
     const overall = media.matches ? 1 : clamp(authoredClock(scrolled / travel));
     const zoomT = (!hasExtension || media.matches) ? 0 : clamp((scrolled - openingTravel) / Math.max(1, zoomTravel));
     const readT = (!hasExtension || media.matches || readTravel <= 0) ? 0 : clamp((scrolled - openingTravel - zoomTravel) / readTravel);
@@ -1380,13 +1703,34 @@ function mountEnvelope(section, options = {}) {
     const openOffset = Math.max(0,38-(height*.56-495*s))*open;
     const envY = openOffset+(390*extract+380*settle)*s;
     const envAngle = mix(-5,-1.5,open);
-    const envTransform = `translate(-50%,-50%) translateY(${envY}px) rotate(${envAngle}deg) scale(${s})`;
     const envOpacity = 1-ease(.48,.65,p);
-    layers.forEach(el=>{el.style.transform=envTransform;el.style.opacity=envOpacity;});
+
+    if (envOpacity <= 0.001) {
+      if (!envHidden) {
+        layers.forEach(el => { el.style.visibility = 'hidden'; });
+        shadow.style.visibility = 'hidden';
+        envHidden = true;
+      }
+    } else {
+      if (envHidden) {
+        layers.forEach(el => { el.style.visibility = 'visible'; });
+        shadow.style.visibility = 'visible';
+        envHidden = false;
+      }
+      const envTransform = `translate(-50%,-50%) translateY(${envY}px) rotate(${envAngle}deg) scale(${s})`;
+      const envOpacityStr = String(envOpacity);
+      layers.forEach(el => { el.style.transform = envTransform; el.style.opacity = envOpacityStr; });
+      flap.style.transform = `rotateX(${-178*open}deg)`;
+      const flapZ = open < .505 ? '6' : '1';
+      if (lastFlapZ !== flapZ) {
+        flapLayer.style.zIndex = flapZ;
+        lastFlapZ = flapZ;
+      }
+      shadow.style.transform = `translate(-50%,-50%) translateY(${envY+20*s}px) rotate(${envAngle}deg) scale(${s})`;
+      shadow.style.opacity = String(envOpacity * (1 - .35 * extract));
+    }
+
     ribbon?.update({width,height,scale:s,angle:envAngle,y:envY,progress:ribbonProgress});
-    flap.style.transform=`rotateX(${-178*open}deg)`;
-    flapLayer.style.zIndex=open<.505?'6':'1';
-    flapLayer.style.filter=`drop-shadow(0 ${3+7*Math.sin(Math.PI*open)}px ${2+6*Math.sin(Math.PI*open)}px #716245${open<.6?'25':'08'})`;
 
     const angle = mix(90+envAngle,0,settle);
     const angleRad = angle*Math.PI/180;
@@ -1399,96 +1743,232 @@ function mountEnvelope(section, options = {}) {
     const cardX = mix(-Math.sin(envAngle*Math.PI/180)*(-145*s*extract),0,settle);
 
     if (media.matches) {
-      card.style.left = '';
-      card.style.top = '';
-      card.style.height = '';
-      card.style.transformOrigin = '';
-      card.style.transform = '';
+      if (cardMode !== 'reduced') {
+        card.style.left = '';
+        card.style.top = '';
+        card.style.height = '';
+        card.style.transformOrigin = '';
+        card.style.transform = '';
+        cardMode = 'reduced';
+        lastCardHeight = -1;
+      }
     } else if (p < .94) {
-      card.style.left = '50%';
-      card.style.top = '56%';
-      card.style.height = '620px';
-      card.style.transformOrigin = '50% 50%';
-      card.style.transform = `translate(-50%,-50%) translate(${cardX}px,${cardY}px) rotate(${angle}deg) scale(${cardScale})`;
+      const cssScale = cardScale / renderScale;
+      if (cardMode !== 'stage') {
+        card.style.left = '50%';
+        card.style.top = '56%';
+        card.style.transformOrigin = '50% 50%';
+        cardMode = 'stage';
+      }
+      if (lastCardHeight !== baseCardHeight) {
+        card.style.height = `${baseCardHeight}px`;
+        lastCardHeight = baseCardHeight;
+      }
+      card.style.transform = `translate3d(-50%,-50%,0) translate3d(${cardX}px,${cardY}px,0) rotate(${angle}deg) scale(${cssScale})`;
     } else {
       const restTop = (height - 620 * cardScale) / 2;
       const z = zoomT * zoomT * (3 - 2 * zoomT);
       const activeScale = hasExtension ? mix(cardScale, zoomScale, z) : cardScale;
+      const cssScale = activeScale / renderScale;
       const currentTop = mix(restTop, topMargin, z) - readTravel * readT;
-      const currentHeight = hasExtension ? Math.round(mix(620, fullCardHeight, ease(.05, .85, zoomT))) : 620;
-      card.style.left = '50%';
-      card.style.top = '0px';
-      card.style.height = `${currentHeight}px`;
-      card.style.transformOrigin = '50% 0%';
-      card.style.transform = `translate(-50%,${currentTop}px) scale(${activeScale})`;
-    }
-
-    if (cardExtension) {
-      if (media.matches) {
-        cardExtension.style.opacity = '1';
-        cardExtension.style.pointerEvents = 'auto';
+      const currentHeight = hasExtension ? Math.round(mix(baseCardHeight, fullCardHeight, ease(.05, .85, zoomT))) : baseCardHeight;
+      if (cardMode !== 'zoom') {
+        card.style.left = '50%';
+        card.style.top = '0px';
+        card.style.transformOrigin = '50% 0%';
+        cardMode = 'zoom';
+      }
+      if (lastCardHeight !== currentHeight) {
+        card.style.height = `${currentHeight}px`;
+        lastCardHeight = currentHeight;
+      }
+      if (Math.abs(cssScale - 1) < 0.002) {
+        card.style.transform = `translate(-50%,${Math.round(currentTop)}px)`;
       } else {
-        cardExtension.style.opacity = String(ease(.12, .65, zoomT));
-        cardExtension.style.pointerEvents = zoomT > .35 ? 'auto' : 'none';
+        card.style.transform = `translate(-50%,${currentTop}px) scale(${cssScale})`;
       }
     }
 
-    card.style.zIndex=extract>.85?'7':'2';
-    overlay?.render({width,height,cardScale,cardX,cardY,angle,peel,zIndex:extract>.85?7:2});
-
-    shadow.style.transform=`translate(-50%,-50%) translateY(${envY+20*s}px) rotate(${envAngle}deg) scale(${s})`;
-    shadow.style.opacity=envOpacity*(1-.35*extract);
-    cue.style.opacity=1-ease(.08,.23,p);
-    heading.style.opacity=1-ease(.1,.3,p);
-    if (footer) {
-      footer.style.opacity = media.matches ? '0' : String(1 - ease(.02, .35, zoomT));
-      footer.style.pointerEvents = (media.matches || zoomT > .25) ? 'none' : 'auto';
+    if (cardExtension) {
+      const nextExtOpacity = media.matches ? '1' : String(ease(.12, .65, zoomT));
+      const nextExtPointer = (media.matches || zoomT > .35) ? 'auto' : 'none';
+      if (lastExtOpacity !== nextExtOpacity) {
+        cardExtension.style.opacity = nextExtOpacity;
+        lastExtOpacity = nextExtOpacity;
+      }
+      if (lastExtPointer !== nextExtPointer) {
+        cardExtension.style.pointerEvents = nextExtPointer;
+        lastExtPointer = nextExtPointer;
+      }
     }
-    section.dataset.complete=String(p>=.94);
-    section.dataset.hasExtension=String(hasExtension);
-    section.dataset.zoomed=String(zoomT>.08);
-    section.dataset.zoomProgress=zoomT.toFixed(4);
-    section.dataset.readProgress=readT.toFixed(4);
-    section.dataset.progress=p.toFixed(4);
-    section.dataset.stageProgress=overall.toFixed(4);
-    section.dataset.ribbonProgress=ribbonProgress.toFixed(4);
-    if(cue.firstChild)cue.firstChild.textContent=overall<.245?unwrapLabel:openLabel;
+
+    const nextCardZ = extract > .85 ? '7' : '2';
+    if (lastCardZ !== nextCardZ) {
+      card.style.zIndex = nextCardZ;
+      lastCardZ = nextCardZ;
+    }
+    overlay?.render({
+      width,
+      height,
+      cardScale,
+      cardX,
+      cardY,
+      angle,
+      peel,
+      active: open > 0.01 && peel < 0.995,
+      zIndex: extract > .85 ? 7 : 2,
+      theme: section.dataset.liTheme || 'light',
+    });
+
+    const nextCueOpacity = String(1 - ease(.08, .23, p));
+    if (lastCueOpacity !== nextCueOpacity) {
+      cue.style.opacity = nextCueOpacity;
+      lastCueOpacity = nextCueOpacity;
+    }
+    const nextHeadingOpacity = String(1 - ease(.1, .3, p));
+    if (lastHeadingOpacity !== nextHeadingOpacity) {
+      heading.style.opacity = nextHeadingOpacity;
+      lastHeadingOpacity = nextHeadingOpacity;
+    }
+    if (footer) {
+      const nextFooterOpacity = media.matches ? '0' : String(1 - ease(.02, .35, zoomT));
+      const nextFooterPointer = (media.matches || zoomT > .25) ? 'none' : 'auto';
+      if (lastFooterOpacity !== nextFooterOpacity) {
+        footer.style.opacity = nextFooterOpacity;
+        lastFooterOpacity = nextFooterOpacity;
+      }
+      if (lastFooterPointer !== nextFooterPointer) {
+        footer.style.pointerEvents = nextFooterPointer;
+        lastFooterPointer = nextFooterPointer;
+      }
+    }
+    const nextComplete = String(p >= .94);
+    if (lastComplete !== nextComplete) {
+      section.dataset.complete = nextComplete;
+      lastComplete = nextComplete;
+    }
+    const nextHasExt = String(hasExtension);
+    if (lastHasExtension !== nextHasExt) {
+      section.dataset.hasExtension = nextHasExt;
+      lastHasExtension = nextHasExt;
+    }
+    const nextZoomed = String(zoomT > .08);
+    if (lastZoomed !== nextZoomed) {
+      section.dataset.zoomed = nextZoomed;
+      lastZoomed = nextZoomed;
+    }
+    const nextCueText = overall < .245 ? unwrapLabel : openLabel;
+    if (cue.firstChild && lastCueText !== nextCueText) {
+      cue.firstChild.textContent = nextCueText;
+      lastCueText = nextCueText;
+    }
+  }
+  function syncScrollTrigger(needsRefresh = false) {
+    const sm = ScrollSmoother.get();
+    if (!sm || media.matches) {
+      if (pinTrigger) {
+        pinTrigger.kill();
+        pinTrigger = null;
+      }
+      return;
+    }
+    if (!pinTrigger) {
+      pinTrigger = ScrollTrigger.create({
+        trigger: section,
+        pin: stage,
+        pinSpacing: false,
+        start: 'top top',
+        end: () => `+=${Math.max(1, Math.round(section.offsetHeight - stage.offsetHeight))}`,
+        invalidateOnRefresh: true,
+        onUpdate: () => {
+          if (frame) { cancelAnimationFrame(frame); frame = 0; }
+          render();
+        },
+      });
+    }
+    if (needsRefresh && !refreshFrame) {
+      refreshFrame = requestAnimationFrame(() => {
+        refreshFrame = 0;
+        if (disposed) return;
+        isRefreshing = true;
+        try { ScrollTrigger.refresh(); }
+        finally { isRefreshing = false; }
+        render();
+      });
+    }
   }
   function schedule(){if(!frame)frame=requestAnimationFrame(render);}
   function measure(){
-    width = stage.clientWidth;
-    height = stage.clientHeight;
-    start = section.getBoundingClientRect().top + window.scrollY;
+    if (isRefreshing) return;
     const hasExtension = Boolean(cardExtension);
+    const nextWidth = stage.clientWidth;
+    const nextHeight = stage.clientHeight;
+    const nextCardInnerHeight = hasExtension && cardInner ? Math.ceil(cardInner.offsetHeight) : 0;
+    if (compact && height > 0 && nextWidth === width && Math.abs(nextHeight - height) < 120 && nextCardInnerHeight === lastCardInnerHeight) {
+      return;
+    }
+    const prevWidth = width;
+    const prevHeight = height;
+    let layoutChanged = nextWidth !== prevWidth || nextHeight !== prevHeight;
+    width = nextWidth;
+    height = nextHeight;
+    start = Math.round(section.getBoundingClientRect().top + getScrollTop());
     if (media.matches) {
-      if (section.style.height !== 'auto') section.style.height = 'auto';
+      if (section.style.height !== 'auto') {
+        section.style.height = 'auto';
+        layoutChanged = true;
+      }
+      renderScale = 1;
+      baseCardHeight = 620;
+      card.style.setProperty('--li-card-scale', '1');
       openingTravel = 1;
       travel = 1;
       zoomTravel = 0;
       readTravel = 0;
       fullCardHeight = 620;
+      lastCardInnerHeight = cardInner ? Math.ceil(cardInner.offsetHeight) : 0;
     } else {
-      fullCardHeight = hasExtension && cardInner ? Math.max(620, Math.ceil(cardInner.offsetHeight)) : 620;
-      openingTravel = Math.max(1, height * 4.761);
-      travel = openingTravel / (1 + SCROLL_EXTENSION);
       const maxWidthScale = (width - (width < 700 ? 16 : 64)) / 400;
       zoomScale = Math.min(maxWidthScale, 1.58);
+      const rawRenderScale = Math.max(1, zoomScale);
+      const cardPixelWidth = Math.round((400 * rawRenderScale) / 2) * 2;
+      renderScale = cardPixelWidth / 400;
+      card.style.setProperty('--li-card-scale', String(renderScale));
+      baseCardHeight = Math.round(620 * renderScale);
+      const measuredInner = hasExtension && cardInner ? Math.ceil(cardInner.offsetHeight) : 0;
+      lastCardInnerHeight = measuredInner;
+      fullCardHeight = hasExtension && cardInner ? Math.max(baseCardHeight, measuredInner) : baseCardHeight;
+      openingTravel = Math.max(1, height * 4.761);
+      travel = openingTravel / (1 + SCROLL_EXTENSION);
       topMargin = width < 700 ? 18 : 34;
       const bottomMargin = width < 700 ? 36 : 56;
+      const finalCssScale = zoomScale / renderScale;
       zoomTravel = hasExtension ? Math.round(height * .85) : 0;
-      readTravel = hasExtension ? Math.max(0, Math.ceil(fullCardHeight * zoomScale - (height - topMargin - bottomMargin))) : 0;
+      readTravel = hasExtension ? Math.max(0, Math.ceil(fullCardHeight * finalCssScale - (height - topMargin - bottomMargin))) : 0;
       const targetHeight = Math.ceil(height + openingTravel + zoomTravel + readTravel);
-      const prevHeight = parseFloat(section.style.height) || 0;
-      if (Math.abs(targetHeight - prevHeight) > 1) {
+      const prevHeightAttr = parseFloat(section.style.height) || 0;
+      if (Math.abs(targetHeight - prevHeightAttr) > 1) {
         section.style.height = `${targetHeight}px`;
+        layoutChanged = true;
       }
     }
+    syncScrollTrigger(layoutChanged);
     schedule();
   }
-  function goTo(p){window.scrollTo({top:start+travel*scrollClock(p),behavior:media.matches?'instant':'smooth'});}
+  function scrollToPosition(targetY) {
+    const sm = ScrollSmoother.get();
+    if (sm && !media.matches) {
+      sm.scrollTo(targetY, true);
+    } else if (!media.matches) {
+      gsap.to(window, { scrollTo: targetY, duration: 1.0, ease: "power3.inOut", overwrite: "auto" });
+    } else {
+      window.scrollTo({ top: targetY, behavior: "instant" });
+    }
+  }
+  function goTo(p){scrollToPosition(start+travel*scrollClock(p));}
   const onSkip=()=>{
     if (cardExtension && !media.matches) {
-      window.scrollTo({top:start+openingTravel+zoomTravel,behavior:'smooth'});
+      scrollToPosition(start+openingTravel+zoomTravel);
     } else {
       goTo(.965);
     }
@@ -1500,7 +1980,14 @@ function mountEnvelope(section, options = {}) {
   media.addEventListener('change',measure);
   const observer=new ResizeObserver(measure);observer.observe(stage);if(cardInner)observer.observe(cardInner);
   measure();
-  return()=>{disposed=true;overlay?.dispose();ribbon?.dispose();cancelAnimationFrame(frame);observer.disconnect();window.removeEventListener('scroll',schedule);window.removeEventListener('resize',measure);media.removeEventListener('change',measure);skip.removeEventListener('click',onSkip);replay.removeEventListener('click',onReplay);};
+  createVellumOverlay(section, {
+    vellumTitle: options.vellumTitle,
+    vellumSubtitle: options.vellumSubtitle,
+  }, compact).then(value=>{if(disposed)value.dispose();else{overlay=value;schedule();}}).catch(error=>{section.dataset.vellum='unavailable';console.error('Vellum could not start',error);});
+  return {
+    refresh: schedule,
+    dispose(){disposed=true;cancelAnimationFrame(refreshFrame);pinTrigger?.kill();overlay?.dispose();ribbon?.dispose();cancelAnimationFrame(frame);observer.disconnect();window.removeEventListener('scroll',schedule);window.removeEventListener('resize',measure);media.removeEventListener('change',measure);skip.removeEventListener('click',onSkip);replay.removeEventListener('click',onReplay);},
+  };
 }
 
 
@@ -1580,6 +2067,7 @@ export function LeInviteOpening({
   ariaLabel = "Open a Le Invite introduction",
 }: LeInviteOpeningProps) {
   const sectionRef = useRef<HTMLElement>(null);
+  const refreshThemeRef = useRef<(() => void) | null>(null);
   const [resolvedTheme, setResolvedTheme] = useState(theme === "dark" ? "dark" : "light");
 
   useEffect(() => {
@@ -1603,7 +2091,7 @@ export function LeInviteOpening({
     const section = sectionRef.current;
     if (!section) return;
     let cancelled = false;
-    let dispose: (() => void) | undefined;
+    let mounted: { dispose: () => void; refresh: () => void } | undefined;
     let revealFrame = 0;
     section.dataset.liReady = "false";
     void (async () => {
@@ -1612,19 +2100,25 @@ export function LeInviteOpening({
       const [surfaceUrl] = await Promise.all([preparePaperSurface(), document.fonts.load(`400 24px ${family}`)]);
       await document.fonts.ready;
       if (cancelled) return;
+      section.style.setProperty("--li-paper-texture", prepareGrainTexture());
       section.style.setProperty("--li-paper-surface", `url("${surfaceUrl}")`);
-      dispose = mountEnvelope(section, {
+      mounted = mountEnvelope(section, {
         vellumTitle,
         vellumSubtitle,
         scrollUnwrapLabel,
         scrollOpenLabel,
       });
+      refreshThemeRef.current = mounted.refresh;
       revealFrame = requestAnimationFrame(() => { if (!cancelled) section.dataset.liReady = "true"; });
     })().catch((error) => {
       if (!cancelled) console.error("Le Invite could not initialise", error);
     });
-    return () => { cancelled = true; cancelAnimationFrame(revealFrame); dispose?.(); };
-  }, [fontFamily, resolvedTheme, vellumTitle, vellumSubtitle, scrollUnwrapLabel, scrollOpenLabel]);
+    return () => { cancelled = true; refreshThemeRef.current = null; cancelAnimationFrame(revealFrame); mounted?.dispose(); };
+  }, [fontFamily, vellumTitle, vellumSubtitle, scrollUnwrapLabel, scrollOpenLabel]);
+
+  useEffect(() => {
+    refreshThemeRef.current?.();
+  }, [resolvedTheme]);
 
   return (
     <section

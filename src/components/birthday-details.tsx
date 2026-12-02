@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useState, type CSSProperties, type FormEvent } from "react";
 import {
   ArrowUp,
   CalendarPlus,
@@ -219,18 +219,23 @@ export function BirthdayDetails({ onReplay }: BirthdayDetailsProps) {
     <div
       id="detalhes"
       className="text-center text-[#3c3a32] select-text"
-      style={{ fontFamily: "var(--font-sans)" }}
+      style={
+        {
+          fontFamily: "var(--font-sans)",
+          "--spacing": "calc(0.25rem * var(--li-card-scale, 1))",
+        } as CSSProperties
+      }
     >
       {/* Ornamental Divider */}
       <div className="flex items-center justify-center gap-3 my-2">
         <span className="h-px w-12 bg-[#d4c7ad]" />
-        <span className="text-[11px] text-[#a38c6e]">✦</span>
+        <span className="text-[length:calc(11px*var(--li-card-scale,1))] text-[#a38c6e]">✦</span>
         <span className="h-px w-12 bg-[#d4c7ad]" />
       </div>
 
       {/* Contagem Regressiva */}
       <div className="mt-6">
-        <p className="text-[9.5px] uppercase tracking-[0.24em] text-[#8f8168] mb-3">
+        <p className="text-[length:calc(9.5px*var(--li-card-scale,1))] uppercase tracking-[0.24em] text-[#8f8168] mb-3">
           {timeLeft.status === "upcoming"
             ? "Contagem Regressiva"
             : timeLeft.status === "today"
@@ -250,12 +255,12 @@ export function BirthdayDetails({ onReplay }: BirthdayDetailsProps) {
               className="py-2 px-1 border border-[#d4c7ad]/80 bg-[#fffdf7]/60 rounded-[2px]"
             >
               <div
-                className="text-[22px] leading-none font-normal text-[#3c3a32] tabular-nums"
+                className="text-[length:calc(22px*var(--li-card-scale,1))] leading-none font-normal text-[#3c3a32] tabular-nums"
                 style={{ fontFamily: "var(--font-serif)" }}
               >
                 {String(unit.value).padStart(2, "0")}
               </div>
-              <div className="text-[8.5px] uppercase tracking-[0.16em] text-[#8f8168] mt-1">
+              <div className="text-[length:calc(8.5px*var(--li-card-scale,1))] uppercase tracking-[0.16em] text-[#8f8168] mt-1">
                 {unit.label}
               </div>
             </div>
@@ -265,19 +270,19 @@ export function BirthdayDetails({ onReplay }: BirthdayDetailsProps) {
 
       {/* Onde & Quando */}
       <div className="mt-7 pt-6 border-t border-[#d4c7ad]/70">
-        <p className="text-[9.5px] uppercase tracking-[0.24em] text-[#94533f] mb-1.5">
+        <p className="text-[length:calc(9.5px*var(--li-card-scale,1))] uppercase tracking-[0.24em] text-[#94533f] mb-1.5">
           Onde &amp; Quando
         </p>
         <h3
-          className="text-[24px] font-normal text-[#3c3a32] leading-tight"
+          className="text-[length:calc(24px*var(--li-card-scale,1))] font-normal text-[#3c3a32] leading-tight"
           style={{ fontFamily: "var(--font-serif)" }}
         >
           Ragun Sushi Bar
         </h3>
-        <p className="text-[11.5px] text-[#686254] mt-1 leading-relaxed">
+        <p className="text-[length:calc(11.5px*var(--li-card-scale,1))] text-[#686254] mt-1 leading-relaxed">
           Quinta-feira, 03 de Dezembro de 2026 · 19h00
         </p>
-        <p className="text-[11.5px] text-[#686254] mt-2.5 leading-relaxed max-w-[270px] mx-auto">
+        <p className="text-[length:calc(11.5px*var(--li-card-scale,1))] text-[#686254] mt-2.5 leading-relaxed max-w-[calc(270px*var(--li-card-scale,1))] mx-auto">
           Preparei uma noite especial com boa gastronomia japonesa, drinks e as
           pessoas que fazem parte da minha história.
         </p>
@@ -286,7 +291,7 @@ export function BirthdayDetails({ onReplay }: BirthdayDetailsProps) {
           <button
             type="button"
             onClick={downloadCalendarIcs}
-            className="w-full inline-flex items-center justify-center gap-2 py-2 px-3 border border-[#cfc4ae] bg-[#fffdf7]/70 hover:bg-[#efeadd] text-[#3c3a32] text-[11.5px] font-medium rounded-[2px] transition-colors cursor-pointer"
+            className="w-full inline-flex items-center justify-center gap-2 py-2 px-3 border border-[#cfc4ae] bg-[#fffdf7]/70 hover:bg-[#efeadd] text-[#3c3a32] text-[length:calc(11.5px*var(--li-card-scale,1))] font-medium rounded-[2px] transition-colors cursor-pointer"
           >
             <CalendarPlus className="w-3.5 h-3.5 text-[#94533f]" />
             Adicionar ao Calendário
@@ -297,7 +302,7 @@ export function BirthdayDetails({ onReplay }: BirthdayDetailsProps) {
               href="https://www.google.com/maps/search/?api=1&query=Ragun+Sushi+Bar"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center justify-center gap-1.5 py-2 px-2.5 border border-[#cfc4ae] bg-[#fffdf7]/70 hover:bg-[#efeadd] text-[#3c3a32] text-[11px] font-medium rounded-[2px] transition-colors no-underline"
+              className="inline-flex items-center justify-center gap-1.5 py-2 px-2.5 border border-[#cfc4ae] bg-[#fffdf7]/70 hover:bg-[#efeadd] text-[#3c3a32] text-[length:calc(11px*var(--li-card-scale,1))] font-medium rounded-[2px] transition-colors no-underline"
             >
               <MapPin className="w-3.5 h-3.5 text-[#94533f] shrink-0" />
               Google Maps
@@ -306,7 +311,7 @@ export function BirthdayDetails({ onReplay }: BirthdayDetailsProps) {
             <button
               type="button"
               onClick={handleShare}
-              className="inline-flex items-center justify-center gap-1.5 py-2 px-2.5 border border-[#cfc4ae] bg-[#fffdf7]/70 hover:bg-[#efeadd] text-[#3c3a32] text-[11px] font-medium rounded-[2px] transition-colors cursor-pointer"
+              className="inline-flex items-center justify-center gap-1.5 py-2 px-2.5 border border-[#cfc4ae] bg-[#fffdf7]/70 hover:bg-[#efeadd] text-[#3c3a32] text-[length:calc(11px*var(--li-card-scale,1))] font-medium rounded-[2px] transition-colors cursor-pointer"
             >
               {copied ? (
                 <>
@@ -326,16 +331,16 @@ export function BirthdayDetails({ onReplay }: BirthdayDetailsProps) {
 
       {/* RSVP */}
       <div className="mt-7 pt-6 border-t border-[#d4c7ad]/70">
-        <p className="text-[9.5px] uppercase tracking-[0.24em] text-[#94533f] mb-1">
+        <p className="text-[length:calc(9.5px*var(--li-card-scale,1))] uppercase tracking-[0.24em] text-[#94533f] mb-1">
           RSVP
         </p>
         <h3
-          className="text-[24px] font-normal text-[#3c3a32] leading-tight"
+          className="text-[length:calc(24px*var(--li-card-scale,1))] font-normal text-[#3c3a32] leading-tight"
           style={{ fontFamily: "var(--font-serif)" }}
         >
           Confirme sua Presença
         </h3>
-        <p className="text-[11px] text-[#686254] mt-1 mb-4">
+        <p className="text-[length:calc(11px*var(--li-card-scale,1))] text-[#686254] mt-1 mb-4">
           Ajude a reservar a mesa no Ragun Sushi Bar.
         </p>
 
@@ -350,14 +355,14 @@ export function BirthdayDetails({ onReplay }: BirthdayDetailsProps) {
                 )}
               </div>
               <p
-                className="text-[20px] font-normal text-[#3c3a32] leading-snug"
+                className="text-[length:calc(20px*var(--li-card-scale,1))] font-normal text-[#3c3a32] leading-snug"
                 style={{ fontFamily: "var(--font-serif)" }}
               >
                 {savedRsvp.attending
                   ? `Presença confirmada, ${savedRsvp.name}!`
                   : `Resposta registrada, ${savedRsvp.name}.`}
               </p>
-              <p className="text-[11px] text-[#686254] mt-1.5 leading-relaxed">
+              <p className="text-[length:calc(11px*var(--li-card-scale,1))] text-[#686254] mt-1.5 leading-relaxed">
                 {savedRsvp.attending
                   ? `Dia 03/12/2026 às 19h00 no Ragun Sushi Bar${
                       savedRsvp.guests > 0
@@ -367,12 +372,12 @@ export function BirthdayDetails({ onReplay }: BirthdayDetailsProps) {
                   : "Sentiremos sua falta, obrigado por avisar!"}
               </p>
               {savedRsvp.emailSent ? (
-                <p className="text-[10px] uppercase tracking-[0.14em] text-[#2f6b47] mt-2 font-medium">
+                <p className="text-[length:calc(10px*var(--li-card-scale,1))] uppercase tracking-[0.14em] text-[#2f6b47] mt-2 font-medium">
                   Confirmação enviada por e-mail para o Kayque.
                 </p>
               ) : null}
               {savedRsvp.note ? (
-                <p className="text-[10.5px] italic text-[#8f8168] mt-2.5 pt-2 border-t border-[#d4c7ad]/60">
+                <p className="text-[length:calc(10.5px*var(--li-card-scale,1))] italic text-[#8f8168] mt-2.5 pt-2 border-t border-[#d4c7ad]/60">
                   &ldquo;{savedRsvp.note}&rdquo;
                 </p>
               ) : null}
@@ -382,7 +387,7 @@ export function BirthdayDetails({ onReplay }: BirthdayDetailsProps) {
               href={`https://wa.me/?text=${whatsappMessage}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-3 rounded-[2px] bg-[#94533f] hover:bg-[#7f4432] text-[#faf9f0] text-[11.5px] font-medium transition-colors no-underline"
+              className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-3 rounded-[2px] bg-[#94533f] hover:bg-[#7f4432] text-[#faf9f0] text-[length:calc(11.5px*var(--li-card-scale,1))] font-medium transition-colors no-underline"
             >
               <MessageCircle className="w-3.5 h-3.5" />
               Enviar para Kayque no WhatsApp
@@ -391,7 +396,7 @@ export function BirthdayDetails({ onReplay }: BirthdayDetailsProps) {
             <button
               type="button"
               onClick={() => setEditing(true)}
-              className="inline-flex items-center justify-center gap-1.5 py-1.5 px-3 text-[11px] text-[#686254] hover:text-[#3c3a32] border-b border-[#b9ad96]/70 cursor-pointer"
+              className="inline-flex items-center justify-center gap-1.5 py-1.5 px-3 text-[length:calc(11px*var(--li-card-scale,1))] text-[#686254] hover:text-[#3c3a32] border-b border-[#b9ad96]/70 cursor-pointer"
             >
               <PencilLine className="w-3 h-3" />
               Alterar resposta
@@ -402,7 +407,7 @@ export function BirthdayDetails({ onReplay }: BirthdayDetailsProps) {
             <div>
               <label
                 htmlFor="guest-name"
-                className="block text-[9.5px] uppercase tracking-[0.18em] text-[#8f8168] mb-1"
+                className="block text-[length:calc(9.5px*var(--li-card-scale,1))] uppercase tracking-[0.18em] text-[#8f8168] mb-1"
               >
                 Seu nome completo
               </label>
@@ -413,12 +418,12 @@ export function BirthdayDetails({ onReplay }: BirthdayDetailsProps) {
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="Ex.: Mariana Silva"
-                className="w-full rounded-[2px] border border-[#d6ccb7] bg-[#fffdf7] px-3 py-2 text-[12px] text-[#3c3a32] placeholder:text-[#a69b86] outline-none focus:border-[#94533f] transition-colors"
+                className="w-full rounded-[2px] border border-[#d6ccb7] bg-[#fffdf7] px-3 py-2 text-[length:calc(12px*var(--li-card-scale,1))] text-[#3c3a32] placeholder:text-[#a69b86] outline-none focus:border-[#94533f] transition-colors"
               />
             </div>
 
             <div>
-              <span className="block text-[9.5px] uppercase tracking-[0.18em] text-[#8f8168] mb-1">
+              <span className="block text-[length:calc(9.5px*var(--li-card-scale,1))] uppercase tracking-[0.18em] text-[#8f8168] mb-1">
                 Você vai comparecer?
               </span>
               <div className="grid grid-cols-2 gap-2">
@@ -426,7 +431,7 @@ export function BirthdayDetails({ onReplay }: BirthdayDetailsProps) {
                   type="button"
                   onClick={() => setAttending(true)}
                   className={cn(
-                    "py-2 px-2 rounded-[2px] border text-[11px] font-medium transition-colors cursor-pointer",
+                    "py-2 px-2 rounded-[2px] border text-[length:calc(11px*var(--li-card-scale,1))] font-medium transition-colors cursor-pointer",
                     attending
                       ? "bg-[#94533f] border-[#94533f] text-[#faf9f0]"
                       : "border-[#d6ccb7] bg-[#fffdf7]/60 text-[#686254]",
@@ -438,7 +443,7 @@ export function BirthdayDetails({ onReplay }: BirthdayDetailsProps) {
                   type="button"
                   onClick={() => setAttending(false)}
                   className={cn(
-                    "py-2 px-2 rounded-[2px] border text-[11px] font-medium transition-colors cursor-pointer",
+                    "py-2 px-2 rounded-[2px] border text-[length:calc(11px*var(--li-card-scale,1))] font-medium transition-colors cursor-pointer",
                     !attending
                       ? "bg-[#94533f] border-[#94533f] text-[#faf9f0]"
                       : "border-[#d6ccb7] bg-[#fffdf7]/60 text-[#686254]",
@@ -451,7 +456,7 @@ export function BirthdayDetails({ onReplay }: BirthdayDetailsProps) {
 
             {attending ? (
               <div>
-                <span className="block text-[9.5px] uppercase tracking-[0.18em] text-[#8f8168] mb-1">
+                <span className="block text-[length:calc(9.5px*var(--li-card-scale,1))] uppercase tracking-[0.18em] text-[#8f8168] mb-1">
                   Acompanhantes
                 </span>
                 <div className="grid grid-cols-3 gap-2">
@@ -465,7 +470,7 @@ export function BirthdayDetails({ onReplay }: BirthdayDetailsProps) {
                       type="button"
                       onClick={() => setGuests(option.value)}
                       className={cn(
-                        "py-1.5 px-2 rounded-[2px] border text-[11px] transition-colors cursor-pointer",
+                        "py-1.5 px-2 rounded-[2px] border text-[length:calc(11px*var(--li-card-scale,1))] transition-colors cursor-pointer",
                         guests === option.value
                           ? "border-[#94533f] bg-[#94533f]/10 text-[#3c3a32] font-medium"
                           : "border-[#d6ccb7] bg-[#fffdf7]/60 text-[#686254]",
@@ -481,7 +486,7 @@ export function BirthdayDetails({ onReplay }: BirthdayDetailsProps) {
             <div>
               <label
                 htmlFor="guest-note"
-                className="block text-[9.5px] uppercase tracking-[0.18em] text-[#8f8168] mb-1"
+                className="block text-[length:calc(9.5px*var(--li-card-scale,1))] uppercase tracking-[0.18em] text-[#8f8168] mb-1"
               >
                 Recado para o Kayque (opcional)
               </label>
@@ -491,14 +496,14 @@ export function BirthdayDetails({ onReplay }: BirthdayDetailsProps) {
                 value={note}
                 onChange={(e) => setNote(e.target.value)}
                 placeholder="Mensagem ou restrição alimentar..."
-                className="w-full rounded-[2px] border border-[#d6ccb7] bg-[#fffdf7] px-3 py-2 text-[12px] text-[#3c3a32] placeholder:text-[#a69b86] outline-none focus:border-[#94533f] transition-colors resize-none"
+                className="w-full rounded-[2px] border border-[#d6ccb7] bg-[#fffdf7] px-3 py-2 text-[length:calc(12px*var(--li-card-scale,1))] text-[#3c3a32] placeholder:text-[#a69b86] outline-none focus:border-[#94533f] transition-colors resize-none"
               />
             </div>
 
             {submitError ? (
               <p
                 role="alert"
-                className="text-[11px] text-[#94533f] bg-[#94533f]/10 border border-[#94533f]/30 rounded-[2px] px-3 py-2 leading-relaxed"
+                className="text-[length:calc(11px*var(--li-card-scale,1))] text-[#94533f] bg-[#94533f]/10 border border-[#94533f]/30 rounded-[2px] px-3 py-2 leading-relaxed"
               >
                 {submitError}
               </p>
@@ -507,7 +512,7 @@ export function BirthdayDetails({ onReplay }: BirthdayDetailsProps) {
             <button
               type="submit"
               disabled={submitting}
-              className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-[2px] bg-[#94533f] hover:bg-[#7f4432] disabled:opacity-70 text-[#faf9f0] text-[12px] font-medium tracking-wide transition-colors cursor-pointer disabled:cursor-not-allowed"
+              className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-[2px] bg-[#94533f] hover:bg-[#7f4432] disabled:opacity-70 text-[#faf9f0] text-[length:calc(12px*var(--li-card-scale,1))] font-medium tracking-wide transition-colors cursor-pointer disabled:cursor-not-allowed"
             >
               {submitting ? (
                 <>
@@ -525,7 +530,7 @@ export function BirthdayDetails({ onReplay }: BirthdayDetailsProps) {
       {/* Fechamento da Carta */}
       <div className="mt-7 pt-5 border-t border-[#d4c7ad]/70">
         <p
-          className="text-[14px] italic text-[#8f8168]"
+          className="text-[length:calc(14px*var(--li-card-scale,1))] italic text-[#8f8168]"
           style={{ fontFamily: "var(--font-serif)" }}
         >
           Com carinho, Kayque Alberto · 22 Anos
@@ -534,7 +539,7 @@ export function BirthdayDetails({ onReplay }: BirthdayDetailsProps) {
           <button
             type="button"
             onClick={onReplay}
-            className="mt-3 inline-flex items-center gap-1.5 text-[10.5px] uppercase tracking-[0.16em] text-[#8f8168] hover:text-[#3c3a32] border-b border-[#b9ad96]/70 pb-0.5 cursor-pointer"
+            className="mt-3 inline-flex items-center gap-1.5 text-[length:calc(10.5px*var(--li-card-scale,1))] uppercase tracking-[0.16em] text-[#8f8168] hover:text-[#3c3a32] border-b border-[#b9ad96]/70 pb-0.5 cursor-pointer"
           >
             <ArrowUp className="w-3 h-3" />
             Rever abertura do envelope

@@ -1,6 +1,11 @@
 "use client";
+import gsap from "gsap";
+import ScrollToPlugin from "gsap/ScrollToPlugin";
+import ScrollSmoother from "gsap/ScrollSmoother";
 import { LeInviteOpening } from "@/components/ui/le-invite-scroll-to-unwrap";
 import { BirthdayDetails } from "@/components/birthday-details";
+
+gsap.registerPlugin(ScrollToPlugin);
 
 export type LeInviteOpeningDemoProps = {
   theme?: "auto" | "light" | "dark";
@@ -39,7 +44,16 @@ export function LeInviteOpeningDemo({ theme = "auto" }: LeInviteOpeningDemoProps
         replayLabel="Ver novamente"
         extraContent={
           <BirthdayDetails
-            onReplay={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+            onReplay={() => {
+              const smoother = ScrollSmoother.get();
+              if (smoother) {
+                smoother.scrollTo(0, true);
+              } else if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+                gsap.to(window, { scrollTo: 0, duration: 1.0, ease: "power3.inOut", overwrite: "auto" });
+              } else {
+                window.scrollTo({ top: 0, behavior: "instant" });
+              }
+            }}
           />
         }
         ariaLabel="Convite de aniversário de 22 anos de Kayque Alberto"
