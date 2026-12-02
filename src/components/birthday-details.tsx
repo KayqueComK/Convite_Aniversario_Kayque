@@ -7,7 +7,6 @@ import {
   Loader2,
   MailCheck,
   MapPin,
-  MessageCircle,
   PencilLine,
   Share2,
 } from "lucide-react";
@@ -201,20 +200,6 @@ export function BirthdayDetails({ onReplay }: BirthdayDetailsProps) {
     }
   }
 
-  const whatsappMessage = savedRsvp
-    ? encodeURIComponent(
-        savedRsvp.attending
-          ? `Oi Kayque! Aqui é ${savedRsvp.name}. Confirmo minha presença no seu aniversário de 22 anos dia 03/12 às 19h no Ragun Sushi Bar${
-              savedRsvp.guests > 0
-                ? ` (+${savedRsvp.guests} acompanhante${savedRsvp.guests > 1 ? "s" : ""})`
-                : ""
-            }.${savedRsvp.note ? ` Obs: ${savedRsvp.note}` : ""}`
-          : `Oi Kayque! Aqui é ${savedRsvp.name}. Infelizmente não conseguirei ir no dia 03/12, mas desejo um feliz aniversário de 22 anos!${
-              savedRsvp.note ? ` ${savedRsvp.note}` : ""
-            }`,
-      )
-    : "";
-
   return (
     <div
       id="detalhes"
@@ -382,16 +367,6 @@ export function BirthdayDetails({ onReplay }: BirthdayDetailsProps) {
                 </p>
               ) : null}
             </div>
-
-            <a
-              href={`https://wa.me/?text=${whatsappMessage}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-3 rounded-[2px] bg-[#94533f] hover:bg-[#7f4432] text-[#faf9f0] text-[length:calc(11.5px*var(--li-card-scale,1))] font-medium transition-colors no-underline"
-            >
-              <MessageCircle className="w-3.5 h-3.5" />
-              Enviar para Kayque no WhatsApp
-            </a>
 
             <button
               type="button"
