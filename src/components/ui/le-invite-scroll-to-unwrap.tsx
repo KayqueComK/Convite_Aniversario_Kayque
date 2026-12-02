@@ -43,6 +43,9 @@ const STATIONERY_CSS = `
 .li-opening{--li-paper-texture:none;height:380svh;position:relative;background:#f5f3e8}
 .li-stage{width:100%;height:100svh;min-height:480px;position:sticky;top:0;overflow:hidden;isolation:isolate;perspective:1600px;background:radial-gradient(ellipse at 50% 40%,var(--li-stage-center) 0%,var(--li-stage-edge) 70%)}
 .li-stage:after{content:'';position:absolute;inset:0;z-index:0;background-image:var(--li-paper-texture);background-size:160px 160px;background-repeat:repeat;opacity:.16;pointer-events:none}
+.li-geek-backdrop{position:absolute;inset:0;z-index:0;pointer-events:none;background-image:url("/geek-outline-bg.webp");background-repeat:repeat;background-size:640px 640px;background-position:center;opacity:.22}
+@media(max-width:700px){.li-geek-backdrop{background-size:420px 420px;opacity:.20}}
+.li-opening[data-li-theme="dark"] .li-geek-backdrop{opacity:.18}
 .li-stage-heading{position:absolute;left:6%;right:6%;top:32px;display:flex;justify-content:space-between;align-items:center;color:#7d796c;z-index:11;font-size:14px}
 .li-stage-heading>span{font-size:20px;letter-spacing:-.04em}
 .li-stage-heading p{margin:0}
@@ -2132,6 +2135,7 @@ export function LeInviteOpening({
     >
       <style>{STATIONERY_CSS}</style>
       <div className="li-stage">
+        <div className="li-geek-backdrop" aria-hidden="true" />
         <div className="li-stage-heading">
           <span>{cardWordmark || "Le Invite."}</span>
           <p>A little anticipation.</p>
